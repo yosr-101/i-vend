@@ -18,6 +18,13 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.13.1  # Make sure it's the latest version
+
+flutter_icons:
+  android: true
+  image_path: "assets/images/logo1.png"  # Your icon path
+  adaptive_icon_background: "#ffffff"  # Optional, for Android adaptive icons
+  adaptive_icon_foreground: "assets/images/logo1.png"  # Optional
 
 flutter:
   uses-material-design: true
