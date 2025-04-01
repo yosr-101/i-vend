@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ivend_card_setup.dart';
 
 class JoinMvt extends StatelessWidget {
   const JoinMvt({Key? key}) : super(key: key);
@@ -36,7 +37,13 @@ class JoinMvt extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () {
-                  // Add your Sign Up navigation or logic here
+                  // Navigate to IvendCardSetup Page
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => IvendCardSetup(),
+                    ),
+                  );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,
@@ -55,11 +62,12 @@ class JoinMvt extends StatelessWidget {
             // Login button (white with green border and text)
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton(
+              child: ElevatedButton(
                 onPressed: () {
                   // Add your Login navigation or logic here
+                  Navigator.pushNamed(context, '/signIn');
                 },
-                style: OutlinedButton.styleFrom(
+                style: ElevatedButton.styleFrom(
                   side: const BorderSide(color: Colors.green, width: 2),
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(

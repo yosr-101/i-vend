@@ -91,7 +91,7 @@ class _Screen1State extends State<Screen1> {
                         texts[index],
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 25,
+                          fontSize: 36,
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
                         ),

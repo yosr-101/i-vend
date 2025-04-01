@@ -1,69 +1,81 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/screens/acc_created.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'screens/screen1.dart';   // Onboarding screens
-import 'screens/join_mvt.dart';  // Main app screen
+import 'screens/screen1.dart'; // Onboarding screen
+import 'screens/join_mvt.dart'; // Main app screen
+import 'screens/ivend_card_setup.dart';
+import 'screens/request_ivend_card.dart';
+import 'screens/request_review_screen.dart';
+import 'screens/personal_info.dart';
+import 'screens/confirmation_screen.dart';
+import 'screens/signin.dart';
+import 'screens/forgot_password.dart';
 
-void main() => runApp(const MyApp());
+void main() {
+  runApp(MyApp());
+}
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
-  
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Splash Screen with Onboarding',
+      title: 'Ivend App',
       debugShowCheckedModeBanner: false,
-      home: const SplashScreen(),
+      initialRoute: '/splash',
+      routes: {
+        '/splash': (context) => SplashScreen(),
+        '/': (context) => JoinMvt(),
+        '/ivendCardSetup': (context) => IvendCardSetup(),
+        '/requestIvendCard': (context) => RequestIvendCard(),
+        '/requestReview': (context) => RequestReviewScreen(),
+        '/onboarding': (context) => Screen1(), // Ensure Screen1 exists
+        '/personalInfo': (context) => PersonalInfo(),
+        '/confirmationScreen': (context) => ConfirmationScreen(previousPage: ModalRoute.of(context)?.settings.arguments as String),        '/accountCreated': (context) => AccountCreated(),
+        '/signIn': (context) => SignIn(),
+        '/forgotPassword': (context) => ForgotPasswordScreen(),
+
+      },
     );
   }
 }
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({Key? key}) : super(key: key);
-  
   @override
   _SplashScreenState createState() => _SplashScreenState();
 }
-  
-class _SplashScreenState extends State<SplashScreen> {
-  bool? hasSeenOnboarding;
 
+class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // Check onboarding status and then start the timer.
-    _checkOnboardingStatus();
+    _startSplashScreen();
   }
-  
-  Future<void> _checkOnboardingStatus() async {
+
+  Future<void> _startSplashScreen() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
-    Timer(const Duration(seconds: 3), _navigate);
-  }
-  
-  void _navigate() {
-    if (hasSeenOnboarding == true) {
-      Navigator.pushReplacement(
+    bool hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
+
+    // Ensure the splash screen stays visible for 4 seconds
+    await Future.delayed(Duration(seconds: 4));
+
+    if (mounted) {
+      // Ensures the widget is still in the widget tree before navigating
+      Navigator.pushReplacementNamed(
         context,
-        MaterialPageRoute(builder: (context) => const JoinMvt()),
-      );
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const Screen1()),
+        hasSeenOnboarding ? '/' : '/onboarding',
       );
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Display your splash screen background image
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/PAGE1.png'),
+            image: AssetImage(
+                'assets/images/PAGE1.png'), // Ensure this image exists
             fit: BoxFit.cover,
           ),
         ),
