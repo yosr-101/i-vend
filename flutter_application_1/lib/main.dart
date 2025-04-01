@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/screens/acc_created.dart';
+import 'package:flutter_application_1/screens/acc_created.dart'; // Keep this line
+import 'package:flutter_application_1/screens/mail_changed.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/screen1.dart'; // Onboarding screen
 import 'screens/join_mvt.dart'; // Main app screen
@@ -11,6 +12,12 @@ import 'screens/personal_info.dart';
 import 'screens/confirmation_screen.dart';
 import 'screens/signin.dart';
 import 'screens/forgot_password.dart';
+import 'screens/home_screen.dart';
+import 'screens/change_mail.dart';
+import 'screens/reset_mail.dart';
+import 'screens/mail_changed.dart';
+import 'screens/pwd_changed.dart';
+import 'screens/reset_pwd.dart';
 
 void main() {
   runApp(MyApp());
@@ -31,10 +38,21 @@ class MyApp extends StatelessWidget {
         '/requestReview': (context) => RequestReviewScreen(),
         '/onboarding': (context) => Screen1(), // Ensure Screen1 exists
         '/personalInfo': (context) => PersonalInfo(),
-        '/confirmationScreen': (context) => ConfirmationScreen(previousPage: ModalRoute.of(context)?.settings.arguments as String),        '/accountCreated': (context) => AccountCreated(),
+        '/confirmationScreen': (context) => ConfirmationScreen(
+            previousPage: ModalRoute.of(context)?.settings.arguments as String),
+        '/accountCreated': (context) => AccountCreated(), 
         '/signIn': (context) => SignIn(),
         '/forgotPassword': (context) => ForgotPasswordScreen(),
-
+        '/home': (context) => HomeScreen(
+              userName: "John", // Replace with actual Firebase data
+              rfidNumber: "123456789", // Replace with actual RFID from Firebase
+              balance: "2200", // Replace with actual balance from Firebase
+            ),
+        '/changeMail': (context) => ChangeEmailPage(),
+        '/resetEmail': (context) => ResetMailScreen(),
+        '/mailchanged':(context) => MailChanged(),
+        '/pwdchanged':(context) => PwdChanged(),
+        '/resetpwd':(context) => ResetPwd(),
       },
     );
   }
@@ -83,3 +101,4 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 }
+

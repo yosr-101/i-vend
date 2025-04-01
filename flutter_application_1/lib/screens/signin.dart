@@ -27,6 +27,8 @@ class SignIn extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     // Handle login logic
+                    // TODO: Replace with Firebase authentication logic
+                    Navigator.pushReplacementNamed(context, '/home');
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,

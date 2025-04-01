@@ -17,9 +17,22 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
     if (_codeController.text == correctCode) {
       // Navigate based on the previous page
       if (widget.previousPage == '/forgotPassword') {
-        Navigator.pushReplacementNamed(context, '/signIn'); // Forgot Password → Page X
+        Navigator.pushReplacementNamed(
+            context, '/resetpwd'); // Forgot Password → Page X
       } else if (widget.previousPage == '/personalInfo') {
-        Navigator.pushReplacementNamed(context, '/accountCreated'); // Personal Info → Page Z
+        Navigator.pushReplacementNamed(
+            context, '/accountCreated'); // Personal Info → Page Z
+      } else if (widget.previousPage == '/changeEmail') {
+        Navigator.pushReplacementNamed(
+            context, '/resetEmail'); // Change Email → Reset Mail
+      } else if (widget.previousPage == '/resetEmail') {
+        // If the previous page was reset email, navigate to a confirmation page
+        Navigator.pushReplacementNamed(
+            context, '/mailchanged'); // Go to Account Created page
+      }else if (widget.previousPage == '/changepwd') {
+        // If the previous page was reset email, navigate to a confirmation page
+        Navigator.pushReplacementNamed(
+            context, '/resetpwd'); // Go to Account Created page
       }
     }
   }
@@ -59,7 +72,8 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
             SizedBox(height: 30),
             OutlinedButton(
               onPressed: () {
-                // Handle wrong email case
+                // Navigate back to the previous page (Wrong Email case)
+                Navigator.pushReplacementNamed(context, widget.previousPage);
               },
               style: OutlinedButton.styleFrom(
                 padding: EdgeInsets.symmetric(vertical: 14),
@@ -73,7 +87,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
             SizedBox(height: 12),
             ElevatedButton(
               onPressed: () {
-                // Handle resend code
+                // Handle resend code (You can implement the resend logic here)
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.grey[800],
