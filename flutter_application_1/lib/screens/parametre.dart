@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/screens/change_password.dart';
+import 'package:flutter_application_1/screens/join_mvt.dart';
 import 'change_mail.dart';
+import 'request_new_card.dart';
 
 class ParametrePage extends StatelessWidget {
   final String username;
@@ -27,7 +29,7 @@ class ParametrePage extends StatelessWidget {
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
         //automaticallyImplyLeading: false, // No back arrow
-        backgroundColor:  Colors.grey[100],
+        backgroundColor: Colors.grey[100],
         elevation: 0,
       ),
       body: Padding(
@@ -48,7 +50,8 @@ class ParametrePage extends StatelessWidget {
               style: TextStyle(fontSize: 14, color: Colors.grey),
             ),
             SizedBox(height: 30),
-            Text("My Account", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text("My Account",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             SizedBox(height: 10),
             _buildListItem(Icons.lock, "Change My Password", () {
               // Navigate to Change Password Page
@@ -63,15 +66,23 @@ class ParametrePage extends StatelessWidget {
                 MaterialPageRoute(builder: (context) => ChangeEmailPage()),
               );
             }),
-
             _buildListItem(Icons.logout, "Log Out", () {
               // Handle Log Out
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => JoinMvt()),
+              );
             }),
             SizedBox(height: 30),
-            Text("My Card", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text("My Card",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             SizedBox(height: 10),
             _buildListItem(Icons.credit_card, "Request Another Card", () {
               // Navigate to Request Card Page
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => NewRequestIvendCard()));
             }),
             _buildListItem(Icons.info, "Card Info", () {
               // Navigate to Card Info Page

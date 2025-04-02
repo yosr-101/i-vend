@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/screens/acc_created.dart'; // Keep this line
 import 'package:flutter_application_1/screens/mail_changed.dart';
+import 'package:flutter_application_1/screens/request_new_card.dart';
+import 'package:flutter_application_1/screens/request_review_new_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/screen1.dart'; // Onboarding screen
 import 'screens/join_mvt.dart'; // Main app screen
@@ -15,9 +17,10 @@ import 'screens/forgot_password.dart';
 import 'screens/home_screen.dart';
 import 'screens/change_mail.dart';
 import 'screens/reset_mail.dart';
-import 'screens/mail_changed.dart';
 import 'screens/pwd_changed.dart';
 import 'screens/reset_pwd.dart';
+
+
 
 void main() {
   runApp(MyApp());
@@ -53,6 +56,8 @@ class MyApp extends StatelessWidget {
         '/mailchanged':(context) => MailChanged(),
         '/pwdchanged':(context) => PwdChanged(),
         '/resetpwd':(context) => ResetPwd(),
+        '/requestnewcard':(context) => NewRequestIvendCard(),
+        '/newrequestreview':(context) => NewRequestReviewScreen(),
       },
     );
   }

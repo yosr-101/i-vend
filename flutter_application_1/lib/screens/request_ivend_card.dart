@@ -19,7 +19,7 @@ class RequestIvendCard extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  "Fill in the details below to request your Ivend Card.",
+                  "To access the app, you need an RFID card. Submit your request by providing your details, and we’ll issue a card for you. Once received, you can activate it during signup.",
                   style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                 ),
                 SizedBox(height: 20),
