@@ -20,8 +20,6 @@ import 'screens/reset_mail.dart';
 import 'screens/pwd_changed.dart';
 import 'screens/reset_pwd.dart';
 
-
-
 void main() {
   runApp(MyApp());
 }
@@ -43,7 +41,7 @@ class MyApp extends StatelessWidget {
         '/personalInfo': (context) => PersonalInfo(),
         '/confirmationScreen': (context) => ConfirmationScreen(
             previousPage: ModalRoute.of(context)?.settings.arguments as String),
-        '/accountCreated': (context) => AccountCreated(), 
+        '/accountCreated': (context) => AccountCreated(),
         '/signIn': (context) => SignIn(),
         '/forgotPassword': (context) => ForgotPasswordScreen(),
         '/home': (context) => HomeScreen(
@@ -53,11 +51,11 @@ class MyApp extends StatelessWidget {
             ),
         '/changeMail': (context) => ChangeEmailPage(),
         '/resetEmail': (context) => ResetMailScreen(),
-        '/mailchanged':(context) => MailChanged(),
-        '/pwdchanged':(context) => PwdChanged(),
-        '/resetpwd':(context) => ResetPwd(),
-        '/requestnewcard':(context) => NewRequestIvendCard(),
-        '/newrequestreview':(context) => NewRequestReviewScreen(),
+        '/mailchanged': (context) => MailChanged(),
+        '/pwdchanged': (context) => PwdChanged(),
+        '/resetpwd': (context) => ResetPwd(),
+        '/requestnewcard': (context) => NewRequestIvendCard(),
+        '/newrequestreview': (context) => NewRequestReviewScreen(),
       },
     );
   }
@@ -106,4 +104,3 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 }
-

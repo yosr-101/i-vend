@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'confirmation_screen.dart'; // Import the Confirmation Screen
+//import 'confirmation_screen.dart'; // Import the Confirmation Screen
 
 class ResetPwd extends StatelessWidget {
   final TextEditingController _pwdController = TextEditingController();
 
-  void _requestConfirmation(BuildContext context) {
+  /*void _requestConfirmation(BuildContext context) {
     // Send request for confirmation code
     Navigator.push(
       context,
@@ -12,7 +12,7 @@ class ResetPwd extends StatelessWidget {
         builder: (context) => ConfirmationScreen(previousPage: '/resetpwd'),
       ),
     );
-  }
+  }*/
 
   @override
   Widget build(BuildContext context) {

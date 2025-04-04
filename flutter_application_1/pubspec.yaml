@@ -31,3 +31,6 @@ flutter:
   assets:
     - assets/images/PAGE1.png
     - assets/images/logo1.png
+    - assets/images/coins.png
+    - assets/images/soda.png
+    - assets/images/earth.png
