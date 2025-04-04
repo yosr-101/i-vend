@@ -199,7 +199,7 @@ class _Screen1State extends State<Screen1> {
                       padding: const EdgeInsets.only(top: 200),
                       child: Image.asset(
                         images[index], // Dynamically change image
-                        height: 250,
+                        height: 400,
                       ),
                     ),
                     const Spacer(),
