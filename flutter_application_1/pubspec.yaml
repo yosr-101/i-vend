@@ -11,6 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  firebase_core: ^2.15.1
+  firebase_auth: ^4.7.3
   smooth_page_indicator: ^1.0.0
   cupertino_icons: ^1.0.6
   shared_preferences: ^2.2.3
@@ -29,8 +31,5 @@ flutter_icons:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/PAGE1.png
-    - assets/images/logo1.png
-    - assets/images/coins.png
-    - assets/images/soda.png
-    - assets/images/earth.png
+    - assets/images/
+    

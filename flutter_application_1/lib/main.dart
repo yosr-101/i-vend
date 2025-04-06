@@ -20,6 +20,8 @@ import 'screens/reset_mail.dart';
 import 'screens/pwd_changed.dart';
 import 'screens/reset_pwd.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+
 void main() {
   runApp(MyApp());
 }
@@ -48,6 +50,7 @@ class MyApp extends StatelessWidget {
               userName: "John", // Replace with actual Firebase data
               rfidNumber: "123456789", // Replace with actual RFID from Firebase
               balance: "2200", // Replace with actual balance from Firebase
+              userEmail: "yosr@gmail.com",
             ),
         '/changeMail': (context) => ChangeEmailPage(),
         '/resetEmail': (context) => ResetMailScreen(),

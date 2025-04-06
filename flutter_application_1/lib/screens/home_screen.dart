@@ -9,7 +9,7 @@ class HomeScreen extends StatelessWidget {
   HomeScreen({
     required this.userName,
     required this.rfidNumber,
-    required this.balance,
+    required this.balance, required String userEmail,
   });
 
   @override
