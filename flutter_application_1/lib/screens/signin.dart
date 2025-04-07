@@ -1,112 +1,3 @@
-/*import 'package:flutter/material.dart';
-
-class SignIn extends StatelessWidget {
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[100],
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text("Sign In",
-                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
-              SizedBox(height: 10),
-              _buildInputField("Email Address", _emailController),
-              SizedBox(height: 16),
-              _buildInputField("Password", _passwordController),
-              SizedBox(height: 30),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Handle login logic
-                    // TODO: Replace with Firebase authentication logic
-                    Navigator.pushReplacementNamed(context, '/home');
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                  ),
-                  child: Text("Sign In", style: TextStyle(color: Colors.white)),
-                ),
-              ),
-              SizedBox(height: 10),
-              Center(
-                child: GestureDetector(
-                  onTap: () {
-                    // Handle forgot password action
-                    Navigator.pushNamed(context, '/forgotPassword');
-
-                  },
-                  child: Text(
-                    "Forgot Password?",
-                    style: TextStyle(color: Colors.green, fontSize: 14),
-                  ),
-                ),
-              ),
-              SizedBox(height: 60),
-              Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text("Don't have an Account?",
-                        style: TextStyle(color: Colors.grey, fontSize: 12)),
-                    SizedBox(width: 5),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, '/ivendCardSetup');
-                      },
-                      child: Text("Sign Up",
-                          style: TextStyle(
-                              color: Colors.green,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInputField(String label, TextEditingController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
-        SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          decoration: InputDecoration(
-            hintText: "Enter $label",
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.grey),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.green, width: 2),
-            ),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-          ),
-        ),
-      ],
-    );
-  }
-}*/
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -118,43 +9,86 @@ class SignIn extends StatefulWidget {
 class _SignInState extends State<SignIn> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  
   final FirebaseAuth _auth = FirebaseAuth.instance;
   bool _isLoading = false;
-  String? _errorMessage;
 
+  // Show a popup message to the user (error or success)
+  void _showPopup(String message, bool isError) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red : Colors.green,
+        duration: Duration(seconds: 4),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.all(20),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+    );
+  }
+
+  // Handle sign-in with email and password
   Future<void> _signInWithEmailAndPassword() async {
+    // Check if fields are empty
+    if (_emailController.text.trim().isEmpty ||
+        _passwordController.text.isEmpty) {
+      _showPopup('Please enter both email and password', true);
+      return;
+    }
+
     setState(() {
       _isLoading = true;
-      _errorMessage = null;
     });
 
     try {
-      final UserCredential userCredential = await _auth.signInWithEmailAndPassword(
+      print('Trying to sign in with email: ${_emailController.text.trim()}');
+      final UserCredential userCredential =
+          await _auth.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      
-      // Si la connexion est réussie
+
+      // If sign-in works, show success and go to home
       if (userCredential.user != null) {
+        print('Sign-in worked! User ID: ${userCredential.user!.uid}');
+        _showPopup('Sign-in successful!', false);
+        await Future.delayed(Duration(milliseconds: 500));
         Navigator.pushReplacementNamed(context, '/home');
       }
     } on FirebaseAuthException catch (e) {
-      setState(() {
-        if (e.code == 'user-not-found') {
-          _errorMessage = 'Aucun utilisateur trouvé avec cet email.';
-        } else if (e.code == 'wrong-password') {
-          _errorMessage = 'Mot de passe incorrect.';
-        } else if (e.code == 'invalid-email') {
-          _errorMessage = 'Format d\'email invalide.';
-        } else {
-          _errorMessage = 'Erreur d\'authentification: ${e.message}';
-        }
-      });
+      // Log the exact error for debugging
+      print('Firebase error: ${e.code} - ${e.message}');
+
+      // Handle specific error codes
+      switch (e.code) {
+        case 'user-not-found':
+          _showPopup('User not found. Check your email or sign up.', true);
+          break;
+        case 'wrong-password':
+          _showPopup('Incorrect password. Try again.', true);
+          break;
+        case 'invalid-email':
+          _showPopup('Invalid email format. Fix it.', true);
+          break;
+        case 'user-disabled':
+          _showPopup('This account is disabled. Contact support.', true);
+          break;
+        case 'too-many-requests':
+          _showPopup('Too many tries. Wait a bit and try again.', true);
+          break;
+        case 'invalid-credential':
+          // Newer Firebase versions use this for both user-not-found and wrong-password
+          _showPopup('Invalid email or password. Check both.', true);
+          break;
+        default:
+          _showPopup('Sign-in failed: ${e.message}', true);
+      }
     } catch (e) {
-      setState(() {
-        _errorMessage = 'Une erreur est survenue: $e';
-      });
+      // Catch any other weird errors
+      print('Unexpected error: $e');
+      _showPopup('Something went wrong: $e', true);
     } finally {
       setState(() {
         _isLoading = false;
@@ -176,23 +110,14 @@ class _SignInState extends State<SignIn> {
               children: [
                 SizedBox(height: 50),
                 Text("Sign In",
-                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+                    style:
+                        TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
                 SizedBox(height: 10),
                 _buildInputField("Email Address", _emailController),
                 SizedBox(height: 16),
-                _buildInputField("Password", _passwordController, isPassword: true),
-                SizedBox(height: 10),
-                
-                if (_errorMessage != null)
-                  Container(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      _errorMessage!,
-                      style: TextStyle(color: Colors.red, fontSize: 14),
-                    ),
-                  ),
-                
-                SizedBox(height: 20),
+                _buildInputField("Password", _passwordController,
+                    isPassword: true),
+                SizedBox(height: 30),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -205,8 +130,16 @@ class _SignInState extends State<SignIn> {
                       ),
                     ),
                     child: _isLoading
-                        ? CircularProgressIndicator(color: Colors.white)
-                        : Text("Sign In", style: TextStyle(color: Colors.white)),
+                        ? SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text("Sign In",
+                            style: TextStyle(color: Colors.white)),
                   ),
                 ),
                 SizedBox(height: 10),
@@ -250,7 +183,9 @@ class _SignInState extends State<SignIn> {
     );
   }
 
-  Widget _buildInputField(String label, TextEditingController controller, {bool isPassword = false}) {
+  // Helper to build text input fields
+  Widget _buildInputField(String label, TextEditingController controller,
+      {bool isPassword = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

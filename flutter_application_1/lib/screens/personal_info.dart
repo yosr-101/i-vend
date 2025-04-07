@@ -1,33 +1,77 @@
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import 'confirmation_screen.dart'; // Import ConfirmationScreen
+import 'confirmationacc.dart'; // Ensure this file contains the ConfirmationAcc class definition
 
 class PersonalInfo extends StatefulWidget {
+  final String cardId; // Receive the cardId from the previous screen
+
+  const PersonalInfo({Key? key, required this.cardId}) : super(key: key);
+
   @override
   _PersonalInfoState createState() => _PersonalInfoState();
 }
 
 class _PersonalInfoState extends State<PersonalInfo> {
   final PageController _pageController = PageController();
-  final TextEditingController _firstNameController = TextEditingController();
-  final TextEditingController _secondNameController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _secnameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
   int currentPage = 0;
 
+  void _showPopup(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+        duration: Duration(seconds: 4),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.all(20),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
   void nextPage() {
-    if (currentPage < 1) {
+    if (currentPage == 0) {
+      if (_nameController.text.trim().isEmpty ||
+          _secnameController.text.trim().isEmpty) {
+        _showPopup('Please enter both name and second name');
+        return;
+      }
       _pageController.nextPage(
         duration: Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
     } else {
-      // ✅ Navigate to ConfirmationScreen and pass '/personalInfo'
+      String email = _emailController.text.trim();
+      String password = _passwordController.text;
+      if (email.isEmpty || password.isEmpty) {
+        _showPopup('Please enter both email and password');
+        return;
+      }
+      if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(email)) {
+        _showPopup('Please enter a valid email address');
+        return;
+      }
+      if (password.length < 6) {
+        _showPopup('Password must be at least 6 characters');
+        return;
+      }
+
+      // Navigate to ConfirmationAcc with the collected data and cardId
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ConfirmationScreen(previousPage: '/personalInfo'),
+          builder: (context) => ConfirmationAcc(
+            name: _nameController.text,
+            secname: _secnameController.text,
+            email: email,
+            password: password,
+            cardId: widget.cardId,
+            previousPage: '/personalInfo',
+          ),
         ),
       );
     }
@@ -53,6 +97,7 @@ class _PersonalInfoState extends State<PersonalInfo> {
             ),
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           ),
+          obscureText: label == "Password",
         ),
       ],
     );
@@ -72,7 +117,6 @@ class _PersonalInfoState extends State<PersonalInfo> {
                   setState(() => currentPage = index);
                 },
                 children: [
-                  // Page 1: Name Input
                   Padding(
                     padding: EdgeInsets.all(20),
                     child: Column(
@@ -83,9 +127,9 @@ class _PersonalInfoState extends State<PersonalInfo> {
                             style: TextStyle(
                                 fontSize: 32, fontWeight: FontWeight.bold)),
                         SizedBox(height: 10),
-                        _buildInputField("First Name", _firstNameController),
+                        _buildInputField("Name", _nameController),
                         SizedBox(height: 16),
-                        _buildInputField("Second Name", _secondNameController),
+                        _buildInputField("Second Name", _secnameController),
                         SizedBox(height: 30),
                         SizedBox(
                           width: double.infinity,
@@ -95,8 +139,7 @@ class _PersonalInfoState extends State<PersonalInfo> {
                               backgroundColor: Colors.green,
                               padding: EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
-                              ),
+                                  borderRadius: BorderRadius.circular(25)),
                             ),
                             child: Text("Next",
                                 style: TextStyle(color: Colors.white)),
@@ -105,7 +148,6 @@ class _PersonalInfoState extends State<PersonalInfo> {
                       ],
                     ),
                   ),
-                  // Page 2: Email & Password
                   Padding(
                     padding: EdgeInsets.all(20),
                     child: Column(
@@ -123,13 +165,12 @@ class _PersonalInfoState extends State<PersonalInfo> {
                         SizedBox(
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: nextPage, // ✅ Navigate to ConfirmationScreen
+                            onPressed: nextPage,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.green,
                               padding: EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(25),
-                              ),
+                                  borderRadius: BorderRadius.circular(25)),
                             ),
                             child: Text("Next",
                                 style: TextStyle(color: Colors.white)),

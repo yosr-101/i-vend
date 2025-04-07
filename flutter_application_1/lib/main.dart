@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/screens/acc_created.dart'; // Keep this line
+import 'package:flutter_application_1/screens/acc_created.dart';
 import 'package:flutter_application_1/screens/mail_changed.dart';
 import 'package:flutter_application_1/screens/request_new_card.dart';
 import 'package:flutter_application_1/screens/request_review_new_card.dart';
@@ -10,8 +10,8 @@ import 'screens/join_mvt.dart'; // Main app screen
 import 'screens/ivend_card_setup.dart';
 import 'screens/request_ivend_card.dart';
 import 'screens/request_review_screen.dart';
-import 'screens/personal_info.dart';
-import 'screens/confirmation_screen.dart';
+// Notice: PersonalInfo route is handled via onGenerateRoute because it needs a cardId.
+import 'screens/confirmationacc.dart'; // Updated confirmation screen
 import 'screens/signin.dart';
 import 'screens/forgot_password.dart';
 import 'screens/home_screen.dart';
@@ -19,10 +19,13 @@ import 'screens/change_mail.dart';
 import 'screens/reset_mail.dart';
 import 'screens/pwd_changed.dart';
 import 'screens/reset_pwd.dart';
+import 'screens/personal_info.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   runApp(MyApp());
 }
 
@@ -39,10 +42,9 @@ class MyApp extends StatelessWidget {
         '/ivendCardSetup': (context) => IvendCardSetup(),
         '/requestIvendCard': (context) => RequestIvendCard(),
         '/requestReview': (context) => RequestReviewScreen(),
-        '/onboarding': (context) => Screen1(), // Ensure Screen1 exists
-        '/personalInfo': (context) => PersonalInfo(),
-        '/confirmationScreen': (context) => ConfirmationScreen(
-            previousPage: ModalRoute.of(context)?.settings.arguments as String),
+        '/onboarding': (context) => Screen1(),
+        // '/personalInfo' is handled in onGenerateRoute
+        // ConfirmationAcc is navigated via MaterialPageRoute from PersonalInfo.
         '/accountCreated': (context) => AccountCreated(),
         '/signIn': (context) => SignIn(),
         '/forgotPassword': (context) => ForgotPasswordScreen(),
@@ -59,6 +61,17 @@ class MyApp extends StatelessWidget {
         '/resetpwd': (context) => ResetPwd(),
         '/requestnewcard': (context) => NewRequestIvendCard(),
         '/newrequestreview': (context) => NewRequestReviewScreen(),
+      },
+      // Use onGenerateRoute for routes requiring parameters
+      onGenerateRoute: (settings) {
+        if (settings.name == '/personalInfo') {
+          final args = settings.arguments as Map? ?? {};
+          String cardId = args['cardId'] ?? '';
+          return MaterialPageRoute(
+            builder: (context) => PersonalInfo(cardId: cardId),
+          );
+        }
+        return null;
       },
     );
   }
@@ -80,11 +93,10 @@ class _SplashScreenState extends State<SplashScreen> {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     bool hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
 
-    // Ensure the splash screen stays visible for 4 seconds
+    // Keep splash screen visible for 4 seconds
     await Future.delayed(Duration(seconds: 4));
 
     if (mounted) {
-      // Ensures the widget is still in the widget tree before navigating
       Navigator.pushReplacementNamed(
         context,
         hasSeenOnboarding ? '/' : '/onboarding',
@@ -98,8 +110,7 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage(
-                'assets/images/PAGE1.png'), // Ensure this image exists
+            image: AssetImage('assets/images/PAGE1.png'),
             fit: BoxFit.cover,
           ),
         ),
