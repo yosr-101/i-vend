@@ -14,13 +14,12 @@ import 'screens/request_review_screen.dart';
 import 'screens/confirmationacc.dart'; // Updated confirmation screen
 import 'screens/signin.dart';
 import 'screens/forgot_password.dart';
-import 'screens/home_screen.dart';
+import 'screens/home_screen.dart'; // Updated HomeScreen (now stateful, fetches data)
 import 'screens/change_mail.dart';
 import 'screens/reset_mail.dart';
 import 'screens/pwd_changed.dart';
 import 'screens/reset_pwd.dart';
 import 'screens/personal_info.dart';
-
 import 'package:firebase_core/firebase_core.dart';
 
 void main() async {
@@ -33,8 +32,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Ivend App',
+      title: 'IvendApp',
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        // Set your custom font as the default font for the entire app
+        fontFamily: 'TangoSans',
+        textTheme: Theme.of(context).textTheme.apply(
+              bodyColor: Colors.black,
+              displayColor: Colors.black,
+            ),
+      ),
       initialRoute: '/splash',
       routes: {
         '/splash': (context) => SplashScreen(),
@@ -43,17 +50,12 @@ class MyApp extends StatelessWidget {
         '/requestIvendCard': (context) => RequestIvendCard(),
         '/requestReview': (context) => RequestReviewScreen(),
         '/onboarding': (context) => Screen1(),
-        // '/personalInfo' is handled in onGenerateRoute
+        // '/personalInfo' is handled via onGenerateRoute
         // ConfirmationAcc is navigated via MaterialPageRoute from PersonalInfo.
         '/accountCreated': (context) => AccountCreated(),
         '/signIn': (context) => SignIn(),
         '/forgotPassword': (context) => ForgotPasswordScreen(),
-        '/home': (context) => HomeScreen(
-              userName: "John", // Replace with actual Firebase data
-              rfidNumber: "123456789", // Replace with actual RFID from Firebase
-              balance: "2200", // Replace with actual balance from Firebase
-              userEmail: "yosr@gmail.com",
-            ),
+        '/home': (context) => HomeScreen(),
         '/changeMail': (context) => ChangeEmailPage(),
         '/resetEmail': (context) => ResetMailScreen(),
         '/mailchanged': (context) => MailChanged(),
@@ -92,10 +94,8 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _startSplashScreen() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     bool hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
-
     // Keep splash screen visible for 4 seconds
     await Future.delayed(Duration(seconds: 4));
-
     if (mounted) {
       Navigator.pushReplacementNamed(
         context,
