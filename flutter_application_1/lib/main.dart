@@ -1,25 +1,32 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/screens/acc_created.dart';
-import 'package:flutter_application_1/screens/mail_changed.dart';
-import 'package:flutter_application_1/screens/request_new_card.dart';
-import 'package:flutter_application_1/screens/request_review_new_card.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+// Import your screens
+import 'screens/acc_created.dart';
+import 'screens/mail_changed.dart';
+import 'screens/request_new_card.dart';
+import 'screens/request_review_new_card.dart';
 import 'screens/screen1.dart'; // Onboarding screen
 import 'screens/join_mvt.dart'; // Main app screen
 import 'screens/ivend_card_setup.dart';
 import 'screens/request_ivend_card.dart';
 import 'screens/request_review_screen.dart';
-// Notice: PersonalInfo route is handled via onGenerateRoute because it needs a cardId.
 import 'screens/signin.dart';
 import 'screens/forgot_password.dart';
-import 'screens/home_screen.dart'; // Updated HomeScreen (now stateful, fetches data)
 import 'screens/change_mail.dart';
 import 'screens/reset_mail.dart';
 import 'screens/pwd_changed.dart';
 import 'screens/reset_pwd.dart';
 import 'screens/personal_info.dart';
-import 'package:firebase_core/firebase_core.dart';
+
+// Import the updated Firebase-based ChangePasswordScreen
+import 'screens/change_password.dart';
+
+// Import HomeScreen and AdminDashboard with aliases to avoid naming conflicts
+import 'screens/home_screen.dart' as user;
+import 'admin/dashboard.dart' as admin;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,12 +56,11 @@ class MyApp extends StatelessWidget {
         '/requestIvendCard': (context) => RequestIvendCard(),
         '/requestReview': (context) => RequestReviewScreen(),
         '/onboarding': (context) => Screen1(),
-        // '/personalInfo' is handled via onGenerateRoute
-        // ConfirmationAcc is navigated via MaterialPageRoute from PersonalInfo.
         '/accountCreated': (context) => AccountCreated(),
         '/signIn': (context) => SignIn(),
         '/forgotPassword': (context) => ForgotPasswordScreen(),
-        '/home': (context) => HomeScreen(),
+        '/home': (context) =>
+            user.HomeScreen(), // Using alias to avoid conflict
         '/changeMail': (context) => ChangeEmailPage(),
         '/resetEmail': (context) => ResetMailScreen(),
         '/mailchanged': (context) => MailChanged(),
@@ -62,6 +68,8 @@ class MyApp extends StatelessWidget {
         '/resetpwd': (context) => ResetPwd(),
         '/requestnewcard': (context) => NewRequestIvendCard(),
         '/newrequestreview': (context) => NewRequestReviewScreen(),
+        // New route for the updated ChangePasswordScreen
+        '/changePassword': (context) => ChangePasswordScreen(),
       },
       // Use onGenerateRoute for routes requiring parameters
       onGenerateRoute: (settings) {
@@ -72,6 +80,20 @@ class MyApp extends StatelessWidget {
             builder: (context) => PersonalInfo(cardId: cardId),
           );
         }
+
+        // Handle admin dashboard route with parameters
+        if (settings.name == '/adminDashboard') {
+          final args = settings.arguments as Map? ?? {};
+          String userName = args['userName'] ?? 'Admin';
+          String userEmail = args['userEmail'] ?? 'admin@ivend.com';
+          return MaterialPageRoute(
+            builder: (context) => admin.AdminDashboard(
+              userName: userName,
+              userEmail: userEmail,
+            ),
+          );
+        }
+
         return null;
       },
     );

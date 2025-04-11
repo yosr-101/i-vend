@@ -12,7 +12,6 @@ class _SignInState extends State<SignIn> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   bool _isLoading = false;
 
-  // Show a popup message to the user (error or success)
   void _showPopup(String message, bool isError) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -29,28 +28,46 @@ class _SignInState extends State<SignIn> {
     );
   }
 
-  // Handle sign-in with email and password
   Future<void> _signInWithEmailAndPassword() async {
-    // Check if fields are empty
-    if (_emailController.text.trim().isEmpty ||
-        _passwordController.text.isEmpty) {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
       _showPopup('Please enter both email and password', true);
       return;
     }
 
+    // Check for admin credentials first
+    if (email == 'admin@ivend.com') {
+      if (password == 'admin') {
+        setState(() {
+          _isLoading = true;
+        });
+        _showPopup('Admin login successful!', false);
+        await Future.delayed(Duration(milliseconds: 500));
+        Navigator.pushReplacementNamed(context, '/adminDashboard');
+        setState(() {
+          _isLoading = false;
+        });
+      } else {
+        _showPopup('Incorrect admin password', true);
+      }
+      return;
+    }
+
+    // Proceed with Firebase authentication for regular users
     setState(() {
       _isLoading = true;
     });
 
     try {
-      print('Trying to sign in with email: ${_emailController.text.trim()}');
+      print('Trying to sign in with email: $email');
       final UserCredential userCredential =
           await _auth.signInWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
+        email: email,
+        password: password,
       );
 
-      // If sign-in works, show success and go to home
       if (userCredential.user != null) {
         print('Sign-in worked! User ID: ${userCredential.user!.uid}');
         _showPopup('Sign-in successful!', false);
@@ -58,10 +75,7 @@ class _SignInState extends State<SignIn> {
         Navigator.pushReplacementNamed(context, '/home');
       }
     } on FirebaseAuthException catch (e) {
-      // Log the exact error for debugging
       print('Firebase error: ${e.code} - ${e.message}');
-
-      // Handle specific error codes
       switch (e.code) {
         case 'user-not-found':
           _showPopup('User not found. Check your email or sign up.', true);
@@ -79,14 +93,12 @@ class _SignInState extends State<SignIn> {
           _showPopup('Too many tries. Wait a bit and try again.', true);
           break;
         case 'invalid-credential':
-          // Newer Firebase versions use this for both user-not-found and wrong-password
           _showPopup('Invalid email or password. Check both.', true);
           break;
         default:
           _showPopup('Sign-in failed: ${e.message}', true);
       }
     } catch (e) {
-      // Catch any other weird errors
       print('Unexpected error: $e');
       _showPopup('Something went wrong: $e', true);
     } finally {
@@ -183,7 +195,6 @@ class _SignInState extends State<SignIn> {
     );
   }
 
-  // Helper to build text input fields
   Widget _buildInputField(String label, TextEditingController controller,
       {bool isPassword = false}) {
     return Column(

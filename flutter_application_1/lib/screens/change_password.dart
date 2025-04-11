@@ -1,17 +1,75 @@
 import 'package:flutter/material.dart';
-import 'confirmation_screen.dart'; // Import the Confirmation Screen
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 
 class ChangePasswordScreen extends StatelessWidget {
   final TextEditingController _emailController = TextEditingController();
 
-  void _requestConfirmation(BuildContext context) {
-    // Send request for confirmation code
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ConfirmationScreen(previousPage: '/changepwd'),
-      ),
-    );
+  // Function to reset password using Firebase
+  Future<void> _resetPassword(BuildContext context) async {
+    final String enteredEmail = _emailController.text.trim();
+    final User? currentUser = FirebaseAuth.instance.currentUser;
+
+    // Ensure a user is signed in.
+    if (currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("No user is currently signed in."),
+          duration: Duration(seconds: 4),
+        ),
+      );
+      return;
+    }
+
+    // Check that the entered email matches the current user's email.
+    if (enteredEmail != currentUser.email) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("The entered email does not match your account email."),
+          duration: Duration(seconds: 4),
+        ),
+      );
+      return;
+    }
+
+    // Query the "utilisateur" node searching for a record matching the current user's email.
+    try {
+      final DatabaseReference usersRef =
+          FirebaseDatabase.instance.ref("utilisateur");
+      final DataSnapshot snapshot =
+          await usersRef.orderByChild("email").equalTo(currentUser.email).get();
+
+      if (!snapshot.exists) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("User record not found in the database."),
+            duration: Duration(seconds: 4),
+          ),
+        );
+        return;
+      }
+
+      // If found, send the password reset email.
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: enteredEmail);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("A password reset link has been sent to your email."),
+          duration: Duration(seconds: 4),
+        ),
+      );
+
+      // After successful reset, navigate the user back to the home screen.
+      Future.delayed(Duration(seconds: 4), () {
+        Navigator.pushReplacementNamed(context, '/home');
+      });
+    } catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error: ${error.toString()}"),
+          duration: Duration(seconds: 4),
+        ),
+      );
+    }
   }
 
   @override
@@ -33,7 +91,7 @@ class ChangePasswordScreen extends StatelessWidget {
             SizedBox(height: 10),
             Center(
               child: Text(
-                "This information must be accurate to complete your account",
+                "Enter your current email to reset your password",
                 style: TextStyle(fontSize: 14, color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
@@ -46,7 +104,7 @@ class ChangePasswordScreen extends StatelessWidget {
               children: [
                 OutlinedButton(
                   onPressed: () {
-                    Navigator.pop(context); // Back button
+                    Navigator.pop(context);
                   },
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.symmetric(vertical: 14),
@@ -57,16 +115,9 @@ class ChangePasswordScreen extends StatelessWidget {
                   ),
                   child: Text("Back", style: TextStyle(color: Colors.green)),
                 ),
-                SizedBox(height: 12), 
+                SizedBox(height: 12),
                 ElevatedButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ConfirmationScreen(previousPage: '/changepwd'),
-                      ),
-                    );
-                  },
+                  onPressed: () => _resetPassword(context),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
                     padding: EdgeInsets.symmetric(vertical: 14),
@@ -84,6 +135,7 @@ class ChangePasswordScreen extends StatelessWidget {
     );
   }
 
+  // Widget for building the input field.
   Widget _buildInputField(String label, TextEditingController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

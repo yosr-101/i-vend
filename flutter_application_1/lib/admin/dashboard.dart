@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-class HomeScreen extends StatelessWidget {
+class AdminDashboard extends StatelessWidget {
   final String userName;
   final String userEmail;
 
-  const HomeScreen({
+  const AdminDashboard({
     Key? key,
     required this.userName,
     required this.userEmail,
@@ -61,6 +61,12 @@ class HomeScreen extends StatelessWidget {
                 InkWell(
                   onTap: () {
                     // Navigate to Ivend Machines page
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Ivend Machines will be linked soon"),
+                        backgroundColor: Colors.blue,
+                      ),
+                    );
                   },
                   child: Container(
                     width: double.infinity,
@@ -83,6 +89,12 @@ class HomeScreen extends StatelessWidget {
                 InkWell(
                   onTap: () {
                     // Navigate to See Cards Requests page
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Card Requests will be linked soon"),
+                        backgroundColor: Colors.blue,
+                      ),
+                    );
                   },
                   child: Container(
                     width: double.infinity,
@@ -110,7 +122,7 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-// Dummy ParametrePage just for example
+// ParametrePage for admin settings
 class ParametrePage extends StatelessWidget {
   final String username;
   final String email;
@@ -125,10 +137,52 @@ class ParametrePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Parameters"),
+        title: const Text("Parameters"),
+        backgroundColor: Colors.green,
       ),
-      body: Center(
-        child: Text("Welcome, $username ($email)"),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Admin Settings",
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 20),
+            Card(
+              elevation: 2,
+              child: ListTile(
+                leading: const Icon(Icons.person),
+                title: const Text("Username"),
+                subtitle: Text(username),
+              ),
+            ),
+            Card(
+              elevation: 2,
+              child: ListTile(
+                leading: const Icon(Icons.email),
+                title: const Text("Email"),
+                subtitle: Text(email),
+              ),
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pushReplacementNamed(context, '/signIn');
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+              ),
+              child: const Text(
+                "Logout",
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
