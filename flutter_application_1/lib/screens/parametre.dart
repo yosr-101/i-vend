@@ -63,7 +63,8 @@ class ParametrePage extends StatelessWidget {
             _buildListItem(Icons.email, "Change My Email", () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => ChangeEmailPage()),
+                MaterialPageRoute(
+                    builder: (context) => ChangeEmailCombinedPage()),
               );
             }),
             _buildListItem(Icons.logout, "Log Out", () {

@@ -15,13 +15,14 @@ import 'screens/request_ivend_card.dart';
 import 'screens/request_review_screen.dart';
 import 'screens/signin.dart';
 import 'screens/forgot_password.dart';
-import 'screens/change_mail.dart';
+// Updated email change screen:
+import 'screens/change_mail.dart'; // Contains ChangeEmailCombinedPage
 import 'screens/reset_mail.dart';
 import 'screens/pwd_changed.dart';
 import 'screens/reset_pwd.dart';
 import 'screens/personal_info.dart';
 
-// Import the updated Firebase-based ChangePasswordScreen
+// Import the updated Firebase-based ChangePasswordScreen (if used elsewhere)
 import 'screens/change_password.dart';
 
 // Import HomeScreen and AdminDashboard with aliases to avoid naming conflicts
@@ -53,7 +54,7 @@ class MyApp extends StatelessWidget {
         '/splash': (context) => SplashScreen(),
         '/': (context) => JoinMvt(),
         '/ivendCardSetup': (context) => IvendCardSetup(),
-        '/requestIvendCard': (context) => RequestIvendCard(),
+        '/requestIvendCard': (context) => NewRequestIvendCard(),
         '/requestReview': (context) => RequestReviewScreen(),
         '/onboarding': (context) => Screen1(),
         '/accountCreated': (context) => AccountCreated(),
@@ -61,14 +62,16 @@ class MyApp extends StatelessWidget {
         '/forgotPassword': (context) => ForgotPasswordScreen(),
         '/home': (context) =>
             user.HomeScreen(), // Using alias to avoid conflict
-        '/changeMail': (context) => ChangeEmailPage(),
+        // Updated route: instead of using a confirmation code page,
+        // we now use the combined email change screen.
+        '/changeMail': (context) => ChangeEmailCombinedPage(),
         '/resetEmail': (context) => ResetMailScreen(),
         '/mailchanged': (context) => MailChanged(),
         '/pwdchanged': (context) => PwdChanged(),
         '/resetpwd': (context) => ResetPwd(),
         '/requestnewcard': (context) => NewRequestIvendCard(),
         '/newrequestreview': (context) => NewRequestReviewScreen(),
-        // New route for the updated ChangePasswordScreen
+        // Old route for ChangePasswordScreen remains if needed.
         '/changePassword': (context) => ChangePasswordScreen(),
       },
       // Use onGenerateRoute for routes requiring parameters
@@ -93,7 +96,6 @@ class MyApp extends StatelessWidget {
             ),
           );
         }
-
         return null;
       },
     );
