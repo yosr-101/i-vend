@@ -11,9 +11,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  dotted_border: ^2.0.0
   firebase_core: ^2.15.1
   firebase_auth: ^4.7.3
   firebase_database: ^10.2.5
+
+  
 
   smooth_page_indicator: ^1.0.0
   cupertino_icons: ^1.0.6

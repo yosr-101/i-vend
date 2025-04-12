@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/admin/check_machines.dart';
+import 'package:flutter_application_1/admin/param_admin.dart';
 
 class AdminDashboard extends StatelessWidget {
   final String userName;
@@ -61,15 +63,17 @@ class AdminDashboard extends StatelessWidget {
                 InkWell(
                   onTap: () {
                     // Navigate to Ivend Machines page
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Ivend Machines will be linked soon"),
-                        backgroundColor: Colors.blue,
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CheckMachinesPage(userName: "$userName", userEmail: 'admin@ivend.com',),
                       ),
                     );
+
                   },
                   child: Container(
                     width: double.infinity,
+                    height: 150,
                     padding: const EdgeInsets.all(24),
                     margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
@@ -80,7 +84,7 @@ class AdminDashboard extends StatelessWidget {
                       "Ivend Machines",
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
+                        fontSize: 32,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -98,6 +102,7 @@ class AdminDashboard extends StatelessWidget {
                   },
                   child: Container(
                     width: double.infinity,
+                    height: 150,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: Colors.green[400],
@@ -107,7 +112,7 @@ class AdminDashboard extends StatelessWidget {
                       "See Cards Requests",
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
+                        fontSize: 32,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -122,68 +127,3 @@ class AdminDashboard extends StatelessWidget {
   }
 }
 
-// ParametrePage for admin settings
-class ParametrePage extends StatelessWidget {
-  final String username;
-  final String email;
-
-  const ParametrePage({
-    Key? key,
-    required this.username,
-    required this.email,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Parameters"),
-        backgroundColor: Colors.green,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "Admin Settings",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            Card(
-              elevation: 2,
-              child: ListTile(
-                leading: const Icon(Icons.person),
-                title: const Text("Username"),
-                subtitle: Text(username),
-              ),
-            ),
-            Card(
-              elevation: 2,
-              child: ListTile(
-                leading: const Icon(Icons.email),
-                title: const Text("Email"),
-                subtitle: Text(email),
-              ),
-            ),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pushReplacementNamed(context, '/signIn');
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.red,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
-              ),
-              child: const Text(
-                "Logout",
-                style: TextStyle(color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
