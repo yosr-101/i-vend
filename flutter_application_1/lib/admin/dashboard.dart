@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/admin/check_machines.dart';
 import 'package:flutter_application_1/admin/param_admin.dart';
+import 'package:flutter_application_1/admin/review_request.dart';
 
 class AdminDashboard extends StatelessWidget {
   final String userName;
@@ -93,12 +94,16 @@ class AdminDashboard extends StatelessWidget {
                 InkWell(
                   onTap: () {
                     // Navigate to See Cards Requests page
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Card Requests will be linked soon"),
-                        backgroundColor: Colors.blue,
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ReviewRequestPage(
+                          userName: "$userName",
+                          userEmail: "yourUserEmailVariable",
+                        ),
                       ),
                     );
+
                   },
                   child: Container(
                     width: double.infinity,
