@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
-import 'confirmationacc.dart'; // Ensure this file contains the ConfirmationAcc class definition
+import 'confirmationacc.dart'; // Updated confirmation screen
 
 class PersonalInfo extends StatefulWidget {
-  final String cardId; // Receive the cardId from the previous screen
+  final String cardId;
 
   const PersonalInfo({Key? key, required this.cardId}) : super(key: key);
 
@@ -25,9 +25,9 @@ class _PersonalInfoState extends State<PersonalInfo> {
       SnackBar(
         content: Text(message),
         backgroundColor: Colors.red,
-        duration: Duration(seconds: 4),
+        duration: const Duration(seconds: 4),
         behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(20),
+        margin: const EdgeInsets.all(20),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
@@ -41,12 +41,12 @@ class _PersonalInfoState extends State<PersonalInfo> {
         return;
       }
       _pageController.nextPage(
-        duration: Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
     } else {
-      String email = _emailController.text.trim();
-      String password = _passwordController.text;
+      final email = _emailController.text.trim();
+      final password = _passwordController.text;
       if (email.isEmpty || password.isEmpty) {
         _showPopup('Please enter both email and password');
         return;
@@ -59,14 +59,12 @@ class _PersonalInfoState extends State<PersonalInfo> {
         _showPopup('Password must be at least 6 characters');
         return;
       }
-
-      // Navigate to ConfirmationAcc with the collected data and cardId
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => ConfirmationAcc(
-            name: _nameController.text,
-            secname: _secnameController.text,
+            name: _nameController.text.trim(),
+            secname: _secnameController.text.trim(),
             email: email,
             password: password,
             cardId: widget.cardId,
@@ -81,23 +79,24 @@ class _PersonalInfoState extends State<PersonalInfo> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
-        SizedBox(height: 6),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
         TextField(
           controller: controller,
+          obscureText: label == "Password",
           decoration: InputDecoration(
             hintText: "Enter $label",
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.grey),
+              borderSide: const BorderSide(color: Colors.grey),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.green, width: 2),
+              borderSide: const BorderSide(color: Colors.green, width: 2),
             ),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           ),
-          obscureText: label == "Password",
         ),
       ],
     );
@@ -106,95 +105,127 @@ class _PersonalInfoState extends State<PersonalInfo> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: PageView(
-                controller: _pageController,
-                onPageChanged: (index) {
-                  setState(() => currentPage = index);
-                },
-                children: [
-                  Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Personal Info",
-                            style: TextStyle(
-                                fontSize: 32, fontWeight: FontWeight.bold)),
-                        SizedBox(height: 10),
-                        _buildInputField("Name", _nameController),
-                        SizedBox(height: 16),
-                        _buildInputField("Second Name", _secnameController),
-                        SizedBox(height: 30),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: nextPage,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25)),
-                            ),
-                            child: Text("Next",
-                                style: TextStyle(color: Colors.white)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text("Account Info",
-                            style: TextStyle(
-                                fontSize: 32, fontWeight: FontWeight.bold)),
-                        SizedBox(height: 10),
-                        _buildInputField("Email Address", _emailController),
-                        SizedBox(height: 16),
-                        _buildInputField("Password", _passwordController),
-                        SizedBox(height: 30),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: nextPage,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(25)),
-                            ),
-                            child: Text("Next",
-                                style: TextStyle(color: Colors.white)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+      body: Stack(
+        children: [
+          // Full-screen responsive background
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/pibg.png',
+              fit: BoxFit.cover,
             ),
-            SizedBox(height: 10),
-            SmoothPageIndicator(
-              controller: _pageController,
-              count: 2,
-              effect: ExpandingDotsEffect(
-                activeDotColor: Colors.green,
-                dotHeight: 8,
-                dotWidth: 8,
-              ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: PageView(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      setState(() => currentPage = index);
+                    },
+                    children: [
+                      // Page 1: Personal Info
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Personal Info",
+                              style: const TextStyle(
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Bethany',
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _buildInputField("Name", _nameController),
+                            const SizedBox(height: 16),
+                            _buildInputField("Second Name", _secnameController),
+                            const SizedBox(height: 30),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: nextPage,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green,
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(25),
+                                  ),
+                                ),
+                                child: const Text(
+                                  "Next",
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Page 2: Account Info
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Account Info",
+                              style: const TextStyle(
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Bethany',
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _buildInputField("Email Address", _emailController),
+                            const SizedBox(height: 16),
+                            _buildInputField("Password", _passwordController),
+                            const SizedBox(height: 30),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: nextPage,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green,
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(25),
+                                  ),
+                                ),
+                                child: const Text(
+                                  "Next",
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                // Page indicator
+                SmoothPageIndicator(
+                  controller: _pageController,
+                  count: 2,
+                  effect: const ExpandingDotsEffect(
+                    activeDotColor: Colors.green,
+                    dotHeight: 8,
+                    dotWidth: 8,
+                  ),
+                ),
+                const SizedBox(height: 20),
+              ],
             ),
-            SizedBox(height: 20),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -26,70 +26,84 @@ class ParametrePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
-      appBar: AppBar(
-        //automaticallyImplyLeading: false, // No back arrow
-        backgroundColor: Colors.grey[100],
-        elevation: 0,
-      ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: 20),
-            Text(
-              username,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      body: Stack(
+        children: [
+          // Full-screen background image
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/parambg.png',
+              fit: BoxFit.cover,
             ),
-            SizedBox(height: 5),
-            Text(
-              email,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: Colors.grey),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: 20),
+                  // Username in Bethany font
+                  Text(
+                    username,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Bethany',
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    email,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, color: Colors.grey),
+                  ),
+                  SizedBox(height: 30),
+                  Text(
+                    "My Account",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 10),
+                  _buildListItem(Icons.lock, "Change My Password", () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => ChangePasswordScreen()),
+                    );
+                  }),
+                  _buildListItem(Icons.email, "Change My Email", () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => ChangeEmailCombinedPage()),
+                    );
+                  }),
+                  _buildListItem(Icons.logout, "Log Out", () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => JoinMvt()),
+                    );
+                  }),
+                  SizedBox(height: 30),
+                  Text(
+                    "My Card",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 10),
+                  _buildListItem(Icons.credit_card, "Request Another Card", () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => NewRequestIvendCard()));
+                  }),
+                  _buildListItem(Icons.info, "Card Info", () {
+                    // Navigate to Card Info Page
+                  }),
+                ],
+              ),
             ),
-            SizedBox(height: 30),
-            Text("My Account",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            SizedBox(height: 10),
-            _buildListItem(Icons.lock, "Change My Password", () {
-              // Navigate to Change Password Page
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => ChangePasswordScreen()),
-              );
-            }),
-            _buildListItem(Icons.email, "Change My Email", () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => ChangeEmailCombinedPage()),
-              );
-            }),
-            _buildListItem(Icons.logout, "Log Out", () {
-              // Handle Log Out
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => JoinMvt()),
-              );
-            }),
-            SizedBox(height: 30),
-            Text("My Card",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            SizedBox(height: 10),
-            _buildListItem(Icons.credit_card, "Request Another Card", () {
-              // Navigate to Request Card Page
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => NewRequestIvendCard()));
-            }),
-            _buildListItem(Icons.info, "Card Info", () {
-              // Navigate to Card Info Page
-            }),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
