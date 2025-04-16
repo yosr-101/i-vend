@@ -102,61 +102,87 @@ class _IvendCardSetupState extends State<IvendCardSetup> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "IvendCard Setup",
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 8),
-              Text(
-                "Enter your RFID card ID and secret code. This information must match your RFID Card to complete your signup.",
-                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-              ),
-              SizedBox(height: 20),
-              _buildInputField("Card ID", _cardIdController),
-              SizedBox(height: 16),
-              _buildInputField("Secret Code", _secretCodeController),
-              SizedBox(height: 30),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _isLocked ? null : _checkCardAndCode,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25)),
-                  ),
-                  child: Text("Next", style: TextStyle(color: Colors.white)),
-                ),
-              ),
-              SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/requestIvendCard');
-                  },
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25)),
-                    side: BorderSide(color: Colors.green),
-                  ),
-                  child: Text("I Don’t Have RFID Card",
-                      style: TextStyle(color: Colors.green)),
-                ),
-              ),
-            ],
+      // Use Stack to add a responsive background image
+      body: Stack(
+        children: [
+          // Background image that fills the entire screen
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/setupcardbg.png',
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
+          // Foreground content
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Title text using Bethany font
+                  Text(
+                    "Ivend Card Setup",
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Bethany', // Custom Bethany font
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    "Enter your RFID card ID and secret code. This information must match your RFID Card to complete your signup.",
+                    style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                  ),
+                  SizedBox(height: 20),
+                  _buildInputField("Card ID", _cardIdController),
+                  SizedBox(height: 16),
+                  _buildInputField("Secret Code", _secretCodeController),
+                  SizedBox(height: 30),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _isLocked ? null : _checkCardAndCode,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                      ),
+                      child: Text(
+                        "Next",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/requestIvendCard');
+                      },
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor:
+                            const Color.fromARGB(255, 255, 255, 255),
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                        side: BorderSide(color: Colors.green),
+                      ),
+                      child: Text(
+                        "I Don’t Have RFID Card",
+                        style: TextStyle(color: Colors.green),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

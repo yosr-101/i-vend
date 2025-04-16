@@ -30,20 +30,15 @@ class _HomeScreenState extends State<HomeScreen> {
     final user = auth.currentUser;
     if (user != null && user.email != null) {
       final email = user.email!;
-
-      // 1) Query by 'email' in 'utilisateur'
+      // Query by 'email' in 'utilisateur'
       final query = dbRef.orderByChild('email').equalTo(email);
       final event = await query.once();
 
-      // 2) If a match is found, we get a map of { cardIdKey: { name, coins, email, ... } }
+      // If a match is found, we get a map of { cardIdKey: { name, coins, email, etc. } }
       if (event.snapshot.value != null) {
         final dataMap = Map<String, dynamic>.from(event.snapshot.value as Map);
-
-        // 3) We only expect one child that matches this email, so let's read the first item
+        // Read the first matching item
         dataMap.forEach((key, value) {
-          // 'key' is the card ID (e.g. "25252521")
-          // 'value' is a map with { coins, email, name, secname, etc. }
-
           final userData = Map<String, dynamic>.from(value);
           setState(() {
             cardId = key;
@@ -59,14 +54,22 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      // Extend the body behind the AppBar so the background image is full-screen.
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
+        // "Hi, userName" text using Bethany font
         title: Text(
-          "Hi $userName",
-          style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+          "Hi, $userName",
+          style: TextStyle(
+            fontSize: 28,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+            fontFamily: 'Bethany',
+          ),
         ),
         actions: [
           IconButton(
@@ -85,70 +88,87 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Green Rounded Box
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.green,
-                borderRadius: BorderRadius.circular(25),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Card ID (the key from DB)
-                  Text(
-                    cardId,
-                    style: TextStyle(
-                      color: Colors.grey[200], // Light grey color
-                      fontSize: 16,
-                    ),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        // Full-screen background image that scales to any device size.
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/images/homebg.png'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Add space at the top to prevent overlapping with the AppBar.
+              SizedBox(height: kToolbarHeight + 40),
+              // Replace the green box with a card background image (cardh.png)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage('assets/images/cardh.png'),
+                    fit: BoxFit.cover,
                   ),
-                  SizedBox(height: 60),
-                  // Small "Balance" text
-                  Text(
-                    "Balance",
-                    style: TextStyle(
-                      color: Colors.grey[100],
-                      fontSize: 14,
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Card ID (the key from DB)
+                    Text(
+                      cardId,
+                      style: TextStyle(
+                        color: Colors.grey[200],
+                        fontSize: 22,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 5),
-                  // Coins
-                  Text(
-                    "$coins C",
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
+                    SizedBox(height: 60),
+                    // "Balance" text
+                    Text(
+                      "Balance",
+                      style: TextStyle(
+                        color: Colors.grey[100],
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 30),
-
-            // Last Transactions Title
-            Text(
-              "Last Transactions",
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-
-            Expanded(
-              child: Center(
-                child: Text(
-                  "No transactions yet.",
-                  style: TextStyle(color: Colors.grey),
+                    SizedBox(height: 5),
+                    // Coins display
+                    Text(
+                      "$coins C",
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 30),
+              // Last Transactions Title
+              Text(
+                "Last Transactions",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    "No transactions yet.",
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

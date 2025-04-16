@@ -11,30 +11,36 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  dotted_border: ^2.0.0
   firebase_core: ^2.15.1
   firebase_auth: ^4.7.3
   firebase_database: ^10.2.5
-
-  
-
   smooth_page_indicator: ^1.0.0
   cupertino_icons: ^1.0.6
   shared_preferences: ^2.2.3
+  dotted_border: ^2.0.0+3  # Added to resolve missing package error
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_launcher_icons: ^0.13.1  # Make sure it's the latest version
+  flutter_launcher_icons: ^0.13.1  # Latest version as of now, confirm if needed
 
 flutter_icons:
   android: true
-  image_path: "assets/images/logo1.png"  # Your icon path
+  image_path: "assets/images/app_icon.png"  # Ensure this file exists
   adaptive_icon_background: "#ffffff"  # Optional, for Android adaptive icons
-  adaptive_icon_foreground: "assets/images/logo1.png"  # Optional
+  adaptive_icon_foreground: "assets/images/app_icon.png"  # Ensure this file exists
 
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
-    
+    - assets/images/  # Ensure this directory contains your images
+
+  fonts:
+    - family: TangoSans
+      fonts:
+        - asset: assets/fonts/TangoSans.ttf
+        - asset: assets/fonts/TangoSans_Bold.ttf
+          weight: 700
+    - family: Bethany
+      fonts:
+        - asset: assets/fonts/Bethany.otf
