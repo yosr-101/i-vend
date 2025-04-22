@@ -1,3 +1,4 @@
+// File: lib/screens/signin.dart
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -19,9 +20,9 @@ class _SignInState extends State<SignIn> {
       SnackBar(
         content: Text(message),
         backgroundColor: isError ? Colors.red : Colors.green,
-        duration: Duration(seconds: 4),
+        duration: const Duration(seconds: 4),
         behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(20),
+        margin: const EdgeInsets.all(20),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),
@@ -31,52 +32,51 @@ class _SignInState extends State<SignIn> {
 
   // Handle sign-in with email and password
   Future<void> _signInWithEmailAndPassword() async {
-    if (_emailController.text.trim().isEmpty ||
-        _passwordController.text.isEmpty) {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
       _showPopup('Please enter both email and password', true);
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
-    // Special case for admin login
-    if (_emailController.text.trim() == "admin@ivend.com" &&
-        _passwordController.text == "admin") {
+    // Admin special case
+    if (email == "admin@ivend.com" && password == "admin") {
       _showPopup('Admin sign-in successful!', false);
-      await Future.delayed(Duration(milliseconds: 500));
-      Navigator.pushReplacementNamed(
+      await Future.delayed(const Duration(milliseconds: 500));
+      Navigator.pushNamedAndRemoveUntil(
         context,
         '/adminDashboard',
+        (route) => false,
         arguments: {
           'userName': 'Admin',
           'userEmail': 'admin@ivend.com',
         },
       );
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
       return;
     }
 
-    // Regular user authentication flow
+    // Regular user flow
     try {
-      print('Trying to sign in with email: ${_emailController.text.trim()}');
       final UserCredential userCredential =
           await _auth.signInWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
+        email: email,
+        password: password,
       );
 
       if (userCredential.user != null) {
-        print('Sign-in worked! User ID: ${userCredential.user!.uid}');
         _showPopup('Sign-in successful!', false);
-        await Future.delayed(Duration(milliseconds: 500));
-        Navigator.pushReplacementNamed(context, '/home');
+        await Future.delayed(const Duration(milliseconds: 500));
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/home',
+          (route) => false,
+        );
       }
     } on FirebaseAuthException catch (e) {
-      print('Firebase error: ${e.code} - ${e.message}');
       switch (e.code) {
         case 'user-not-found':
           _showPopup('User not found. Check your email or sign up.', true);
@@ -91,32 +91,29 @@ class _SignInState extends State<SignIn> {
           _showPopup('This account is disabled. Contact support.', true);
           break;
         case 'too-many-requests':
-          _showPopup('Too many tries. Wait a bit and try again.', true);
-          break;
-        case 'invalid-credential':
-          _showPopup('Invalid email or password. Check both.', true);
+          _showPopup('Too many attempts. Please wait and try again.', true);
           break;
         default:
           _showPopup('Sign-in failed: ${e.message}', true);
       }
     } catch (e) {
-      print('Unexpected error: $e');
       _showPopup('Something went wrong: $e', true);
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
     }
   }
 
   // Helper to build text input fields
-  Widget _buildInputField(String label, TextEditingController controller,
-      {bool isPassword = false}) {
+  Widget _buildInputField(
+    String label,
+    TextEditingController controller, {
+    bool isPassword = false,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
-        SizedBox(height: 6),
+        Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
         TextField(
           controller: controller,
           obscureText: isPassword,
@@ -124,13 +121,13 @@ class _SignInState extends State<SignIn> {
             hintText: "Enter $label",
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.grey),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.green, width: 2),
+              borderSide: const BorderSide(color: Colors.green, width: 2),
             ),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           ),
         ),
       ],
@@ -141,10 +138,9 @@ class _SignInState extends State<SignIn> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        // Ensure the container fills the entire screen
         width: double.infinity,
         height: double.infinity,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/images/signinbg.png'),
             fit: BoxFit.cover,
@@ -155,12 +151,10 @@ class _SignInState extends State<SignIn> {
             padding: const EdgeInsets.all(20),
             child: SingleChildScrollView(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: 50),
-                  // Title using custom Bethany font
-                  Text(
+                  const SizedBox(height: 50),
+                  const Text(
                     "Sign In",
                     style: TextStyle(
                       fontSize: 32,
@@ -168,12 +162,12 @@ class _SignInState extends State<SignIn> {
                       fontFamily: 'Bethany',
                     ),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   _buildInputField("Email Address", _emailController),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   _buildInputField("Password", _passwordController,
                       isPassword: true),
-                  SizedBox(height: 30),
+                  const SizedBox(height: 30),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -181,13 +175,13 @@ class _SignInState extends State<SignIn> {
                           _isLoading ? null : _signInWithEmailAndPassword,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
-                        padding: EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(25),
                         ),
                       ),
                       child: _isLoading
-                          ? SizedBox(
+                          ? const SizedBox(
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
@@ -195,39 +189,37 @@ class _SignInState extends State<SignIn> {
                                 strokeWidth: 2,
                               ),
                             )
-                          : Text(
+                          : const Text(
                               "Sign In",
                               style: TextStyle(color: Colors.white),
                             ),
                     ),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Center(
                     child: GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, '/forgotPassword');
-                      },
-                      child: Text(
+                      onTap: () =>
+                          Navigator.pushNamed(context, '/forgotPassword'),
+                      child: const Text(
                         "Forgot Password?",
                         style: TextStyle(color: Colors.green, fontSize: 14),
                       ),
                     ),
                   ),
-                  SizedBox(height: 60),
+                  const SizedBox(height: 60),
                   Center(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        const Text(
                           "Don't have an Account?",
                           style: TextStyle(color: Colors.grey, fontSize: 12),
                         ),
-                        SizedBox(width: 5),
+                        const SizedBox(width: 5),
                         GestureDetector(
-                          onTap: () {
-                            Navigator.pushNamed(context, '/ivendCardSetup');
-                          },
-                          child: Text(
+                          onTap: () =>
+                              Navigator.pushNamed(context, '/ivendCardSetup'),
+                          child: const Text(
                             "Sign Up",
                             style: TextStyle(
                               color: Colors.green,

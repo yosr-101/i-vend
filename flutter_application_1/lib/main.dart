@@ -1,25 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // ← NEW
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Screens
-import 'screens/screen1.dart'; // Onboarding
-import 'screens/join_mvt.dart'; // Main
-import 'screens/signin.dart'; // SignIn
-import 'screens/forgot_password.dart'; // ForgotPasswordScreen
-import 'screens/change_password.dart'; // ChangePasswordScreen
-import 'screens/change_mail.dart'; // ChangeEmailCombinedPage
-import 'screens/reset_mail.dart'; // ResetMailScreen
-import 'screens/mail_changed.dart'; // MailChanged
-import 'screens/reset_pwd.dart'; // ResetPwd
-import 'screens/pwd_changed.dart'; // PwdChanged
-import 'screens/ivend_card_setup.dart'; // IvendCardSetup
-import 'screens/request_ivend_card.dart'; // RequestIvendCard
-import 'screens/personal_info.dart'; // PersonalInfo
-import 'screens/acc_created.dart'; // AccountCreated
-import 'screens/request_review_screen.dart'; // RequestReviewScreen
-import 'screens/home_screen.dart' as user; // HomeScreen
-import 'admin/dashboard.dart' as admin; // AdminDashboard
+import 'screens/screen1.dart';
+import 'screens/join_mvt.dart';
+import 'screens/signin.dart';
+import 'screens/forgot_password.dart';
+import 'screens/change_password.dart';
+import 'screens/change_mail.dart';
+import 'screens/reset_mail.dart';
+import 'screens/mail_changed.dart';
+import 'screens/reset_pwd.dart';
+import 'screens/pwd_changed.dart';
+import 'screens/ivend_card_setup.dart';
+import 'screens/request_ivend_card.dart';
+import 'screens/personal_info.dart';
+import 'screens/acc_created.dart';
+import 'screens/request_review_screen.dart';
+import 'screens/home_screen.dart' as user;
+import 'admin/dashboard.dart' as admin;
+import 'admin/change_user_card.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,10 +57,12 @@ class MyApp extends StatelessWidget {
         '/pwdChanged': (_) => PwdChanged(),
         '/ivendCardSetup': (_) => IvendCardSetup(),
         '/requestIvendCard': (_) => RequestIvendCard(),
-        '/personalInfo': (_) =>
-            PersonalInfo(cardId: ''), // placeholder; use onGenerateRoute
+        '/personalInfo': (_) => PersonalInfo(cardId: ''),
         '/accountCreated': (_) => AccountCreated(),
         '/home': (_) => user.HomeScreen(),
+        '/changeUserCard': (_) =>
+            ChangeUserCardPage(userName: '', userEmail: ''),
+        '/newrequestreview': (_) => RequestReviewScreen(),
       },
       onGenerateRoute: (settings) {
         if (settings.name == '/personalInfo') {
@@ -73,6 +77,15 @@ class MyApp extends StatelessWidget {
             builder: (_) => admin.AdminDashboard(
               userName: args['userName'] ?? 'Admin',
               userEmail: args['userEmail'] ?? 'admin@ivend.com',
+            ),
+          );
+        }
+        if (settings.name == '/changeUserCard') {
+          final args = settings.arguments as Map<String, dynamic>? ?? {};
+          return MaterialPageRoute(
+            builder: (_) => ChangeUserCardPage(
+              userName: args['userName'] ?? '',
+              userEmail: args['userEmail'] ?? '',
             ),
           );
         }
@@ -95,10 +108,23 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _startSplashScreen() async {
+    // 1) wait a bit
+    await Future.delayed(const Duration(seconds: 4));
+
+    if (!mounted) return;
+
+    // 2) check Firebase user
+    final User? currentUser = FirebaseAuth.instance.currentUser;
+
+    if (currentUser != null) {
+      // already logged in ▶︎ home
+      Navigator.pushReplacementNamed(context, '/home');
+      return;
+    }
+
+    // 3) not logged in ▶︎ onboarding flow
     final prefs = await SharedPreferences.getInstance();
     final seenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
-    await Future.delayed(const Duration(seconds: 4));
-    if (!mounted) return;
 
     Navigator.pushReplacementNamed(
       context,

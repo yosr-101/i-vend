@@ -84,14 +84,22 @@ class _NewRequestIvendCardState extends State<NewRequestIvendCard> {
                             width: double.infinity,
                             child: ElevatedButton(
                               onPressed: () async {
-                                if (currentCardIdController.text.isEmpty ||
-                                    addressController.text.isEmpty ||
-                                    phoneController.text.isEmpty ||
-                                    whyController.text.isEmpty) {
+                                // Trim inputs to remove leading/trailing whitespace
+                                String cardId =
+                                    currentCardIdController.text.trim();
+                                String address = addressController.text.trim();
+                                String phone = phoneController.text.trim();
+                                String why = whyController.text.trim();
+
+                                // Check if any field is empty after trimming
+                                if (cardId.isEmpty ||
+                                    address.isEmpty ||
+                                    phone.isEmpty ||
+                                    why.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                        content:
-                                            Text('Please fill all fields')),
+                                        content: Text(
+                                            'All fields must be filled with valid content')),
                                   );
                                   return;
                                 }
@@ -111,10 +119,10 @@ class _NewRequestIvendCardState extends State<NewRequestIvendCard> {
                                   String nextId = await generateNextRequestId();
                                   await saveRequest(
                                     nextId,
-                                    currentCardIdController.text,
-                                    addressController.text,
-                                    phoneController.text,
-                                    whyController.text,
+                                    cardId,
+                                    address,
+                                    phone,
+                                    why,
                                     email,
                                   );
 
@@ -190,11 +198,14 @@ class _NewRequestIvendCardState extends State<NewRequestIvendCard> {
     DataSnapshot snapshot = await query.get();
     if (snapshot.exists) {
       String lastId = snapshot.children.first.key!;
-      int nextNumber = int.parse(lastId) + 1;
-      return nextNumber.toString().padLeft(8, '0');
-    } else {
-      return '00000000';
+      // Check if the key is a valid 8-digit number
+      if (RegExp(r'^\d{8}$').hasMatch(lastId)) {
+        int nextNumber = int.parse(lastId) + 1;
+        return nextNumber.toString().padLeft(8, '0');
+      }
     }
+    // Fallback to initial ID if no valid numeric key is found
+    return '00000000';
   }
 
   Future<void> saveRequest(String id, String currentCardId, String address,

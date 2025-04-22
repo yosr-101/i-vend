@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/admin/check_machines.dart';
 import 'package:flutter_application_1/admin/review_request.dart';
+import 'package:flutter_application_1/admin/change_user_card.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AdminDashboard extends StatelessWidget {
@@ -37,7 +38,7 @@ class AdminDashboard extends StatelessWidget {
                     children: [
                       Text(
                         "Hi $userName",
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontFamily: 'Bethany',
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
@@ -61,61 +62,67 @@ class AdminDashboard extends StatelessWidget {
                   Expanded(
                     child: ListView(
                       children: [
-                        GestureDetector(
+                        // Dash1: Check Machines
+                        _buildDashboardTile(
+                          context,
+                          imagePath: 'assets/images/dash1.png',
                           onTap: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => CheckMachinesPage(
+                                builder: (_) => CheckMachinesPage(
                                   userName: userName,
                                   userEmail: 'admin@ivend.com',
                                 ),
                               ),
                             );
                           },
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: Image.asset(
-                              'assets/images/dash1.png',
-                              height: 150,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
                         ),
                         const SizedBox(height: 16),
-                        GestureDetector(
+
+                        // Dash2: Review Requests
+                        _buildDashboardTile(
+                          context,
+                          imagePath: 'assets/images/dash2.png',
                           onTap: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => ReviewRequestPage(
+                                builder: (_) => ReviewRequestPage(
                                   userName: userName,
                                   userEmail: userEmail,
                                 ),
                               ),
                             );
                           },
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: Image.asset(
-                              'assets/images/dash2.png',
-                              height: 150,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
                         ),
                         const SizedBox(height: 16),
-                        // Placeholder image for future functionality
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Image.asset(
-                            'assets/images/dash3.png',
-                            height: 150,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
+
+                        // Dash3: Change User Card
+                        _buildDashboardTile(
+                          context,
+                          imagePath: 'assets/images/dash3.png',
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ChangeUserCardPage(
+                                  userName: userName,
+                                  userEmail: userEmail,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Dash4: New Placeholder (no action)
+                        _buildDashboardTile(
+                          context,
+                          imagePath: 'assets/images/dash4.png',
+                          onTap: () {
+                            // Placeholder for future functionality
+                          },
                         ),
                       ],
                     ),
@@ -125,6 +132,30 @@ class AdminDashboard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDashboardTile(
+    BuildContext context, {
+    required String imagePath,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Image.asset(
+            imagePath,
+            height: 150,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
+        ),
       ),
     );
   }

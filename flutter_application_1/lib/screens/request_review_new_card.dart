@@ -1,57 +1,51 @@
 import 'package:flutter/material.dart';
 
-class NewRequestReviewScreen extends StatelessWidget {
+class RequestReviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[100],
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                "assets/images/logo1.png", // Make sure this image exists in your assets folder
-                width: 120,
-                height: 120,
-              ),
-              SizedBox(height: 20),
-              Text(
-                "Your request for a new Ivend Card is under review.",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 10),
-              Text(
-                "We will contact you via the email or phone number you provided once it's processed. Thank you for your patience!",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-              ),
-              SizedBox(height: 30),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      '/home', // This navigates directly to JoinMvt (which is set as '/' in main.dart)
-                      (route) => false, // Clears navigation history
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    padding: EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25),
-                    ),
+      appBar: AppBar(
+        title: Text("Request Submitted"),
+        backgroundColor: Colors.green,
+        automaticallyImplyLeading: false,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Your request for a new Ivend card is under review.",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 20),
+            Text(
+              "Our team will review your request shortly. You’ll be notified via email once your request is processed.",
+              style: TextStyle(fontSize: 14),
+            ),
+            Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/home',
+                    (route) => false,
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(25),
                   ),
-                  child:
-                      Text("Back Home", style: TextStyle(color: Colors.white)),
                 ),
+                child: Text("Return to Home"),
               ),
-            ],
-          ),
+            )
+          ],
         ),
       ),
     );
