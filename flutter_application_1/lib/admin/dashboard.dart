@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/admin/check_machines.dart';
-import 'package:flutter_application_1/admin/param_admin.dart';
 import 'package:flutter_application_1/admin/review_request.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AdminDashboard extends StatelessWidget {
   final String userName;
@@ -31,30 +31,27 @@ class AdminDashboard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Top bar with greeting and settings icon
+                  // Top bar with greeting and logout icon
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         "Hi $userName",
                         style: TextStyle(
-                          fontFamily: 'Bethany', // <-- Your custom font
+                          fontFamily: 'Bethany',
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
                           color: Colors.black,
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.settings, color: Colors.black),
-                        onPressed: () {
-                          Navigator.push(
+                        icon: const Icon(Icons.logout, color: Colors.black),
+                        onPressed: () async {
+                          await FirebaseAuth.instance.signOut();
+                          Navigator.pushNamedAndRemoveUntil(
                             context,
-                            MaterialPageRoute(
-                              builder: (context) => ParametrePage(
-                                username: userName,
-                                email: userEmail,
-                              ),
-                            ),
+                            '/signIn',
+                            (route) => false,
                           );
                         },
                       ),

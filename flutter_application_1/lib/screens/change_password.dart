@@ -1,81 +1,117 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
 
-class ChangePasswordScreen extends StatelessWidget {
+class ChangePasswordScreen extends StatefulWidget {
+  @override
+  _ChangePasswordScreenState createState() => _ChangePasswordScreenState();
+}
+
+class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   final TextEditingController _emailController = TextEditingController();
+  bool _isLoading = false;
+  String _debugMessage = "";
+  User? currentUser;
 
-  // Function to reset password using Firebase
+  @override
+  void initState() {
+    super.initState();
+    _initializeUser();
+  }
+
+  Future<void> _initializeUser() async {
+    currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser != null && currentUser!.email != null) {
+      setState(() {
+        _emailController.text = currentUser!.email!;
+        _debugMessage = "Current user: ${currentUser!.email}";
+      });
+    } else {
+      setState(() {
+        _debugMessage = "No user is currently signed in.";
+      });
+    }
+  }
+
   Future<void> _resetPassword(BuildContext context) async {
-    final String enteredEmail = _emailController.text.trim();
-    final User? currentUser = FirebaseAuth.instance.currentUser;
-
-    // Ensure a user is signed in.
-    if (currentUser == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("No user is currently signed in."),
-          duration: Duration(seconds: 4),
-        ),
-      );
+    if (_emailController.text.trim().isEmpty) {
+      _showMessage("Please enter your email address", isError: true);
       return;
     }
 
-    // Check that the entered email matches the current user's email.
-    if (enteredEmail != currentUser.email) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("The entered email does not match your account email."),
-          duration: Duration(seconds: 4),
-        ),
-      );
-      return;
-    }
+    setState(() {
+      _isLoading = true;
+      _debugMessage = "Attempting to send reset email...";
+    });
 
-    // Query the "utilisateur" node searching for a record matching the current user's email.
     try {
-      final DatabaseReference usersRef =
-          FirebaseDatabase.instance.ref("utilisateur");
-      final DataSnapshot snapshot =
-          await usersRef.orderByChild("email").equalTo(currentUser.email).get();
+      // Direct approach - don't check current user, just send the reset email
+      final String email = _emailController.text.trim();
 
-      if (!snapshot.exists) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("User record not found in the database."),
-            duration: Duration(seconds: 4),
-          ),
-        );
-        return;
+      // Add a print statement for debugging
+      print("Sending password reset email to: $email");
+
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+
+      setState(() {
+        _debugMessage = "Reset email sent successfully to $email";
+      });
+
+      _showMessage("Password reset link sent to $email", isError: false);
+
+      // Navigate back after delay
+      Future.delayed(Duration(seconds: 3), () {
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
+      });
+    } on FirebaseAuthException catch (e) {
+      // Handle specific Firebase Auth errors
+      String errorMessage;
+
+      switch (e.code) {
+        case 'user-not-found':
+          errorMessage = "No user found with this email address.";
+          break;
+        case 'invalid-email':
+          errorMessage = "The email address is invalid.";
+          break;
+        case 'too-many-requests':
+          errorMessage = "Too many requests. Please try again later.";
+          break;
+        default:
+          errorMessage = "Error: ${e.message ?? e.code}";
       }
 
-      // If found, send the password reset email.
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: enteredEmail);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("A password reset link has been sent to your email."),
-          duration: Duration(seconds: 4),
-        ),
-      );
-
-      // After successful reset, navigate the user back to the home screen.
-      Future.delayed(Duration(seconds: 4), () {
-        Navigator.pushReplacementNamed(context, '/home');
+      setState(() {
+        _debugMessage = "Firebase Auth Error: ${e.code} - ${e.message}";
       });
-    } catch (error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Error: ${error.toString()}"),
-          duration: Duration(seconds: 4),
-        ),
-      );
+
+      _showMessage(errorMessage, isError: true);
+    } catch (e) {
+      setState(() {
+        _debugMessage = "General Error: $e";
+      });
+      _showMessage("An error occurred: $e", isError: true);
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
     }
+  }
+
+  void _showMessage(String message, {required bool isError}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red : Colors.green,
+        duration: Duration(seconds: 5),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Use a full-screen background image
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -90,30 +126,25 @@ class ChangePasswordScreen extends StatelessWidget {
             padding: EdgeInsets.all(20),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Text(
-                    "Change Password",
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: 'Bethany', // Custom font
-                      color: Colors.black,
-                    ),
+                Text(
+                  "Reset Password",
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Bethany',
+                    color: Colors.black,
                   ),
                 ),
                 SizedBox(height: 10),
-                Center(
-                  child: Text(
-                    "Enter your current email to reset your password",
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
-                      fontFamily: 'Bethany',
-                    ),
-                    textAlign: TextAlign.center,
+                Text(
+                  "Enter your email to receive a password reset link",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                    fontFamily: 'Bethany',
                   ),
+                  textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 20),
                 _buildInputField("Email Address", _emailController),
@@ -122,9 +153,8 @@ class ChangePasswordScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     OutlinedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
+                      onPressed:
+                          _isLoading ? null : () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
@@ -142,7 +172,8 @@ class ChangePasswordScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 12),
                     ElevatedButton(
-                      onPressed: () => _resetPassword(context),
+                      onPressed:
+                          _isLoading ? null : () => _resetPassword(context),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         padding: EdgeInsets.symmetric(vertical: 14),
@@ -150,13 +181,22 @@ class ChangePasswordScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(25),
                         ),
                       ),
-                      child: Text(
-                        "Next",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontFamily: 'Bethany',
-                        ),
-                      ),
+                      child: _isLoading
+                          ? SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2.0,
+                              ),
+                            )
+                          : Text(
+                              "Send Reset Link",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontFamily: 'Bethany',
+                              ),
+                            ),
                     ),
                   ],
                 ),
@@ -168,7 +208,6 @@ class ChangePasswordScreen extends StatelessWidget {
     );
   }
 
-  // Widget for building the input field.
   Widget _buildInputField(String label, TextEditingController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,12 +222,13 @@ class ChangePasswordScreen extends StatelessWidget {
         SizedBox(height: 6),
         TextField(
           controller: controller,
+          keyboardType: TextInputType.emailAddress,
           decoration: InputDecoration(
             hintText: "Enter $label",
             hintStyle: TextStyle(fontFamily: 'Bethany'),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.grey),
+              borderSide: BorderSide(color: Colors.black),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),

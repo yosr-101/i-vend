@@ -3,7 +3,6 @@ import 'confirmation_screen.dart';
 
 class ResetMailScreen extends StatelessWidget {
   final TextEditingController _emailController = TextEditingController();
-  
 
   void _requestConfirmation(BuildContext context) {
     // Send request for confirmation code
@@ -60,7 +59,8 @@ class ResetMailScreen extends StatelessWidget {
             SizedBox(height: 12),
             ElevatedButton(
               onPressed: () {
-                _requestConfirmation(context); // Navigate to confirmation screen
+                _requestConfirmation(
+                    context); // Navigate to confirmation screen
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green,
@@ -76,29 +76,29 @@ class ResetMailScreen extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildInputField(String label, TextEditingController controller) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
-          SizedBox(height: 6),
-          TextField(
-            controller: controller,
-            decoration: InputDecoration(
-              hintText: "Enter $label",
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: Colors.grey),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: Colors.green, width: 2),
-              ),
-              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
+        SizedBox(height: 6),
+        TextField(
+          controller: controller,
+          decoration: InputDecoration(
+            hintText: "Enter $label",
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.grey),
             ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(color: Colors.green, width: 2),
+            ),
+            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           ),
-        ],
+        ),
+      ],
     );
   }
 }
-

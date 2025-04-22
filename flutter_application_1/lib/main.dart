@@ -2,31 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Import your screens
-import 'screens/acc_created.dart';
-import 'screens/mail_changed.dart';
-import 'screens/request_new_card.dart';
-import 'screens/request_review_new_card.dart';
-import 'screens/screen1.dart'; // Onboarding screen
-import 'screens/join_mvt.dart'; // Main app screen
-import 'screens/ivend_card_setup.dart';
-import 'screens/request_ivend_card.dart';
-import 'screens/request_review_screen.dart';
-import 'screens/signin.dart';
-import 'screens/forgot_password.dart';
-// Updated email change screen
-import 'screens/change_mail.dart'; // Contains ChangeEmailCombinedPage
-import 'screens/reset_mail.dart';
-import 'screens/pwd_changed.dart';
-import 'screens/reset_pwd.dart';
-import 'screens/personal_info.dart';
-
-// Import the Firebase-based ChangePasswordScreen (if used elsewhere)
-import 'screens/change_password.dart';
-
-// Import HomeScreen and AdminDashboard with aliases
-import 'screens/home_screen.dart' as user;
-import 'admin/dashboard.dart' as admin;
+// Screens
+import 'screens/screen1.dart'; // Onboarding
+import 'screens/join_mvt.dart'; // Main
+import 'screens/signin.dart'; // SignIn
+import 'screens/forgot_password.dart'; // ForgotPasswordScreen
+import 'screens/change_password.dart'; // ChangePasswordScreen
+import 'screens/change_mail.dart'; // ChangeEmailCombinedPage
+import 'screens/reset_mail.dart'; // ResetMailScreen
+import 'screens/mail_changed.dart'; // MailChanged
+import 'screens/reset_pwd.dart'; // ResetPwd
+import 'screens/pwd_changed.dart'; // PwdChanged
+import 'screens/ivend_card_setup.dart'; // IvendCardSetup
+import 'screens/request_ivend_card.dart'; // RequestIvendCard
+import 'screens/personal_info.dart'; // PersonalInfo
+import 'screens/acc_created.dart'; // AccountCreated
+import 'screens/request_review_screen.dart'; // RequestReviewScreen
+import 'screens/home_screen.dart' as user; // HomeScreen
+import 'admin/dashboard.dart' as admin; // AdminDashboard
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,43 +42,37 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: '/splash',
       routes: {
-        '/splash': (context) => SplashScreen(),
-        '/': (context) => JoinMvt(),
-        '/ivendCardSetup': (context) => IvendCardSetup(),
-        '/requestIvendCard': (context) => NewRequestIvendCard(),
-        '/requestReview': (context) => RequestReviewScreen(),
-        '/onboarding': (context) => Screen1(),
-        '/accountCreated': (context) => AccountCreated(),
-        '/signIn': (context) => SignIn(),
-        '/forgotPassword': (context) => ForgotPasswordScreen(),
-        '/home': (context) => user.HomeScreen(),
-        // Route for changing email
-        '/changeMail': (context) => ChangeEmailCombinedPage(),
-        '/resetEmail': (context) => ResetMailScreen(),
-        '/mailchanged': (context) => MailChanged(),
-        '/pwdchanged': (context) => PwdChanged(),
-        '/resetpwd': (context) => ResetPwd(),
-        '/requestnewcard': (context) => NewRequestIvendCard(),
-        '/newrequestreview': (context) => NewRequestReviewScreen(),
-        // Route for changing password (if needed)
-        '/changePassword': (context) => ChangePasswordScreen(),
+        '/splash': (_) => SplashScreen(),
+        '/onboarding': (_) => Screen1(),
+        '/': (_) => JoinMvt(),
+        '/signIn': (_) => SignIn(),
+        '/forgotPassword': (_) => ForgotPasswordScreen(),
+        '/changePassword': (_) => ChangePasswordScreen(),
+        '/changeMail': (_) => ChangeEmailCombinedPage(),
+        '/resetEmail': (_) => ResetMailScreen(),
+        '/mailChanged': (_) => MailChanged(),
+        '/resetPwd': (_) => ResetPwd(),
+        '/pwdChanged': (_) => PwdChanged(),
+        '/ivendCardSetup': (_) => IvendCardSetup(),
+        '/requestIvendCard': (_) => RequestIvendCard(),
+        '/personalInfo': (_) =>
+            PersonalInfo(cardId: ''), // placeholder; use onGenerateRoute
+        '/accountCreated': (_) => AccountCreated(),
+        '/home': (_) => user.HomeScreen(),
       },
       onGenerateRoute: (settings) {
         if (settings.name == '/personalInfo') {
-          final args = settings.arguments as Map? ?? {};
-          String cardId = args['cardId'] ?? '';
+          final args = settings.arguments as Map<String, dynamic>? ?? {};
           return MaterialPageRoute(
-            builder: (context) => PersonalInfo(cardId: cardId),
+            builder: (_) => PersonalInfo(cardId: args['cardId'] ?? ''),
           );
         }
         if (settings.name == '/adminDashboard') {
-          final args = settings.arguments as Map? ?? {};
-          String userName = args['userName'] ?? 'Admin';
-          String userEmail = args['userEmail'] ?? 'admin@ivend.com';
+          final args = settings.arguments as Map<String, dynamic>? ?? {};
           return MaterialPageRoute(
-            builder: (context) => admin.AdminDashboard(
-              userName: userName,
-              userEmail: userEmail,
+            builder: (_) => admin.AdminDashboard(
+              userName: args['userName'] ?? 'Admin',
+              userEmail: args['userEmail'] ?? 'admin@ivend.com',
             ),
           );
         }
@@ -108,22 +95,22 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _startSplashScreen() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    bool hasSeenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
-    await Future.delayed(Duration(seconds: 4));
-    if (mounted) {
-      Navigator.pushReplacementNamed(
-        context,
-        hasSeenOnboarding ? '/' : '/onboarding',
-      );
-    }
+    final prefs = await SharedPreferences.getInstance();
+    final seenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
+    await Future.delayed(const Duration(seconds: 4));
+    if (!mounted) return;
+
+    Navigator.pushReplacementNamed(
+      context,
+      seenOnboarding ? '/' : '/onboarding',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/images/PAGE1.png'),
             fit: BoxFit.cover,

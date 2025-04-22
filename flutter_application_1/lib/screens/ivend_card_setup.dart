@@ -1,7 +1,7 @@
+// lib/screens/ivend_card_setup.dart
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'personal_info.dart'; // Ensure correct path to PersonalInfo
+import 'personal_info.dart'; // Ensure correct path
 
 class IvendCardSetup extends StatefulWidget {
   @override
@@ -10,14 +10,12 @@ class IvendCardSetup extends StatefulWidget {
 
 class _IvendCardSetupState extends State<IvendCardSetup> {
   final TextEditingController _cardIdController = TextEditingController();
-  final TextEditingController _secretCodeController = TextEditingController();
   int _attempts = 0;
   bool _isLocked = false;
 
   final DatabaseReference _dbRef =
       FirebaseDatabase.instance.ref().child('NURFID');
 
-  // Show a SnackBar pop-up
   void _showPopup(String message, {bool isError = true}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -31,43 +29,34 @@ class _IvendCardSetupState extends State<IvendCardSetup> {
     );
   }
 
-  // Verify card ID and secret code
-  Future<void> _checkCardAndCode() async {
+  Future<void> _checkCardId() async {
     if (_isLocked) {
       _showPopup('Too many failed attempts. Please try again later.');
       return;
     }
 
     final cardId = _cardIdController.text.trim();
-    final secretCode = _secretCodeController.text.trim();
-
-    if (cardId.isEmpty || secretCode.isEmpty) {
-      _showPopup('Please enter both Card ID and Secret Code.');
+    if (cardId.isEmpty) {
+      _showPopup('Please enter your Card ID.');
       return;
     }
 
     try {
       final snapshot = await _dbRef.child(cardId).get();
       if (snapshot.exists) {
-        final storedSecret = snapshot.child('secret').value.toString();
-        if (storedSecret == secretCode) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => PersonalInfo(cardId: cardId),
-            ),
-          );
-        } else {
-          _attempts++;
-          if (_attempts >= 3) {
-            _isLocked = true;
-            _showPopup('Too many failed attempts. Please try again later.');
-          } else {
-            _showPopup('Incorrect secret code. Attempt $_attempts of 3.');
-          }
-        }
+        Navigator.pushNamed(
+          context,
+          '/personalInfo',
+          arguments: {'cardId': cardId},
+        );
       } else {
-        _showPopup('Card ID not found. Please check again.');
+        _attempts++;
+        if (_attempts >= 3) {
+          _isLocked = true;
+          _showPopup('Card ID not found. You have been locked out.');
+        } else {
+          _showPopup('Card ID not found. Attempt $_attempts of 3.');
+        }
       }
     } catch (e) {
       _showPopup('An error occurred: $e');
@@ -105,14 +94,12 @@ class _IvendCardSetupState extends State<IvendCardSetup> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background image that fills the entire screen
           Positioned.fill(
             child: Image.asset(
               'assets/images/setupcardbg.png',
               fit: BoxFit.cover,
             ),
           ),
-          // Foreground content
           Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -128,22 +115,13 @@ class _IvendCardSetupState extends State<IvendCardSetup> {
                       fontFamily: 'Bethany',
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Enter your RFID card ID and secret code. This information must match your card to complete signup.',
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: const Color.fromARGB(255, 0, 0, 0)),
-                  ),
                   const SizedBox(height: 20),
                   _buildInputField('Card ID', _cardIdController),
-                  const SizedBox(height: 16),
-                  _buildInputField('Secret Code', _secretCodeController),
                   const SizedBox(height: 30),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _isLocked ? null : _checkCardAndCode,
+                      onPressed: _isLocked ? null : _checkCardId,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         padding: const EdgeInsets.symmetric(vertical: 14),
@@ -174,14 +152,16 @@ class _IvendCardSetupState extends State<IvendCardSetup> {
                     ),
                   ),
 
-                  // Bottom prompt: Already have an account? Sign in
+                  // Keep the "Already have an account? Sign in" section
                   const SizedBox(height: 20),
                   Center(
                     child: RichText(
                       text: TextSpan(
                         text: 'Already have an account? ',
                         style: const TextStyle(
-                            color: Color.fromARGB(255, 0, 0, 0), fontSize: 14),
+                          color: Color.fromARGB(255, 0, 0, 0),
+                          fontSize: 14,
+                        ),
                         children: [
                           WidgetSpan(
                             child: GestureDetector(

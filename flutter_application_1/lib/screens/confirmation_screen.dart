@@ -215,8 +215,7 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
               ),
               SizedBox(height: 15),
               Text("Check your Email",
-                  style:
-                      TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
               SizedBox(height: 5),
               Text.rich(
                 TextSpan(
@@ -234,10 +233,12 @@ class _ConfirmationScreenState extends State<ConfirmationScreen> {
               SizedBox(height: 25),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(4, (index) => Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 5),
-                      child: _buildCodeBox(index),
-                    )),
+                children: List.generate(
+                    4,
+                    (index) => Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 5),
+                          child: _buildCodeBox(index),
+                        )),
               ),
               if (_wrongCode)
                 Padding(

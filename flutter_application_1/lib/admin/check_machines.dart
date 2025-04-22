@@ -29,16 +29,13 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
 
   Future<void> _fetchMachinesData() async {
     try {
-      // Listen to the 'Machines' node for real-time updates
       _databaseRef.child('Machines').onValue.listen((event) {
         if (event.snapshot.value != null) {
-          // Correctly cast the data to Map<dynamic, dynamic> first, then convert to Map<String, dynamic>
           Map<dynamic, dynamic> rawData =
               event.snapshot.value as Map<dynamic, dynamic>;
           Map<String, dynamic> data = {};
 
           rawData.forEach((key, value) {
-            // Convert each key to string (they should already be strings)
             data[key.toString()] = value;
           });
 
@@ -48,11 +45,6 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
               isLoading = false;
             });
           }
-
-          print('Machines found: ${data.length}'); // Debug output
-          data.forEach((key, value) {
-            print('Machine ID: $key'); // Debug: Print each machine ID
-          });
         } else {
           if (mounted) {
             setState(() {
@@ -60,10 +52,8 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
               isLoading = false;
             });
           }
-          print('No machines data available');
         }
       }, onError: (error) {
-        print('Error in database stream: $error');
         if (mounted) {
           setState(() {
             isLoading = false;
@@ -71,7 +61,6 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
         }
       });
     } catch (e) {
-      print('Error setting up machines data stream: $e');
       if (mounted) {
         setState(() {
           isLoading = false;
@@ -83,9 +72,7 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
           "Hi ${widget.userName}",
@@ -112,65 +99,81 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                "Ivend Machines",
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+      body: Stack(
+        children: [
+          // Background Image
+          Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/images/M.png'),
+                fit: BoxFit.cover,
               ),
-              const SizedBox(height: 16),
-              isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : machinesData.isEmpty
-                      ? const Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(20.0),
-                            child: Text(
-                              "No machines available",
-                              style: TextStyle(fontSize: 18),
-                            ),
-                          ),
-                        )
-                      : Column(
-                          children: [
-                            ...machinesData.entries.map((entry) =>
-                                _buildMachineCard(entry.key, entry.value)),
-                            const SizedBox(height: 24),
-                            // Add new machine button
-                            InkWell(
-                              onTap: () => _showAddMachineDialog(context),
-                              child: DottedBorder(
-                                color: Colors.grey,
-                                strokeWidth: 2,
-                                dashPattern: const [6, 3],
-                                borderType: BorderType.RRect,
-                                radius: const Radius.circular(12),
-                                child: Container(
-                                  height: 100,
-                                  width: double.infinity,
-                                  alignment: Alignment.center,
-                                  child: const Text(
-                                    "+",
-                                    style: TextStyle(
-                                      fontSize: 36,
-                                      color: Colors.grey,
-                                    ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      "Ivend Machines",
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontFamily: 'Bethany',
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    isLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : machinesData.isEmpty
+                            ? const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(20.0),
+                                  child: Text(
+                                    "No machines available",
+                                    style: TextStyle(fontSize: 18),
                                   ),
                                 ),
+                              )
+                            : Column(
+                                children: [
+                                  ...machinesData.entries.map((entry) =>
+                                      _buildMachineCard(
+                                          entry.key, entry.value)),
+                                  const SizedBox(height: 24),
+                                  InkWell(
+                                    onTap: () => _showAddMachineDialog(context),
+                                    child: DottedBorder(
+                                      color: Colors.grey,
+                                      strokeWidth: 2,
+                                      dashPattern: const [6, 3],
+                                      borderType: BorderType.RRect,
+                                      radius: const Radius.circular(12),
+                                      child: Container(
+                                        height: 100,
+                                        width: double.infinity,
+                                        alignment: Alignment.center,
+                                        child: const Text(
+                                          "+",
+                                          style: TextStyle(
+                                            fontSize: 36,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
-            ],
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -26,92 +26,134 @@ class _NewRequestIvendCardState extends State<NewRequestIvendCard> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[100],
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 120, 20, 0),
+      body: Stack(
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/images/RIC.png'),
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  "Request a New Ivend Card",
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                Padding(
+                  padding: const EdgeInsets.only(left: 20, top: 20),
+                  child: IconButton(
+                    icon: Icon(Icons.arrow_back, color: Colors.black),
+                    onPressed: () => Navigator.pop(context),
+                  ),
                 ),
-                SizedBox(height: 8),
-                Text(
-                  "Fill in the details below to request your New Ivend Card.",
-                  style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                ),
-                SizedBox(height: 20),
-                _buildInputField(
-                    "Current Ivend Card ID", currentCardIdController),
-                SizedBox(height: 16),
-                _buildInputField("Postal Address", addressController),
-                SizedBox(height: 16),
-                _buildInputField("Phone Number", phoneController),
-                SizedBox(height: 16),
-                _buildInputField("Why do you need a new card?", whyController,
-                    maxLines: 4),
-                SizedBox(height: 30),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      // Check if user is logged in
-                      String? email = FirebaseAuth.instance.currentUser?.email;
-                      if (email == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                              content:
-                                  Text('Please log in to request a new card.')),
-                        );
-                        return;
-                      }
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Request a New Ivend Card",
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Bethany',
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            "Fill in the details below to request your New Ivend Card.",
+                            style: TextStyle(
+                                fontSize: 14, color: Colors.grey[600]),
+                          ),
+                          SizedBox(height: 20),
+                          _buildInputField(
+                              "Current Ivend Card ID", currentCardIdController),
+                          SizedBox(height: 16),
+                          _buildInputField("Postal Address", addressController),
+                          SizedBox(height: 16),
+                          _buildInputField("Phone Number", phoneController),
+                          SizedBox(height: 16),
+                          _buildInputField(
+                              "Why do you need a new card?", whyController,
+                              maxLines: 4),
+                          SizedBox(height: 30),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                if (currentCardIdController.text.isEmpty ||
+                                    addressController.text.isEmpty ||
+                                    phoneController.text.isEmpty ||
+                                    whyController.text.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content:
+                                            Text('Please fill all fields')),
+                                  );
+                                  return;
+                                }
 
-                      // Get form input values
-                      String currentCardId = currentCardIdController.text;
-                      String address = addressController.text;
-                      String phone = phoneController.text;
-                      String why = whyController.text;
+                                String? email =
+                                    FirebaseAuth.instance.currentUser?.email;
+                                if (email == null) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(
+                                            'Please log in to request a new card.')),
+                                  );
+                                  return;
+                                }
 
-                      try {
-                        // Generate next request ID and save to Firebase
-                        String nextId = await generateNextRequestId();
-                        await saveRequest(
-                            nextId, currentCardId, address, phone, why, email);
+                                try {
+                                  String nextId = await generateNextRequestId();
+                                  await saveRequest(
+                                    nextId,
+                                    currentCardIdController.text,
+                                    addressController.text,
+                                    phoneController.text,
+                                    whyController.text,
+                                    email,
+                                  );
 
-                        // Navigate to review screen
-                        Navigator.pushNamed(context, '/newrequestreview');
-                      } catch (e) {
-                        // Handle any errors during Firebase operations
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                              content: Text('Failed to submit request: $e')),
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      padding: EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
+                                  Navigator.pushNamed(
+                                      context, '/newrequestreview');
+                                } catch (e) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(
+                                            'Failed to submit request: $e')),
+                                  );
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                padding: EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(25),
+                                ),
+                              ),
+                              child: Text(
+                                "Request New Card",
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    child: Text(
-                      "Request New Card",
-                      style: TextStyle(color: Colors.white),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 
-  /// Builds a labeled text input field
   Widget _buildInputField(String label, TextEditingController controller,
       {int maxLines = 1}) {
     return Column(
@@ -142,7 +184,6 @@ class _NewRequestIvendCardState extends State<NewRequestIvendCard> {
     );
   }
 
-  /// Generates the next request ID by querying the last ID in Firebase
   Future<String> generateNextRequestId() async {
     DatabaseReference ref = FirebaseDatabase.instance.ref('requests');
     Query query = ref.orderByKey().limitToLast(1);
@@ -156,7 +197,6 @@ class _NewRequestIvendCardState extends State<NewRequestIvendCard> {
     }
   }
 
-  /// Saves the request data to Firebase Realtime Database
   Future<void> saveRequest(String id, String currentCardId, String address,
       String phone, String why, String email) async {
     DatabaseReference ref = FirebaseDatabase.instance.ref('requests/$id');

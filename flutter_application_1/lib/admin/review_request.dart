@@ -18,10 +18,10 @@ class ReviewRequestPage extends StatefulWidget {
 }
 
 class _ReviewRequestPageState extends State<ReviewRequestPage> {
-  // Filter: 0 = New Card, 1 = Change Card, null = All.
+  // Filter: 0 = New Card, 1 = Change Card, null = All
   int? selectedFilter;
 
-  // Whether we are showing the search text field in the header.
+  // Search state
   bool isSearching = false;
   String searchQuery = "";
 
@@ -37,7 +37,6 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
   @override
   void initState() {
     super.initState();
-    // Fetch requests when the widget initializes
     _fetchRequests();
   }
 
@@ -48,31 +47,25 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
     });
 
     try {
-      // Get a reference to the 'requests' node
       DatabaseEvent event = await _database.child('requests').once();
-
       if (event.snapshot.exists) {
         Map<dynamic, dynamic> requestsData =
             event.snapshot.value as Map<dynamic, dynamic>;
-
-        // Convert Firebase data to our list format
         List<Map<String, dynamic>> fetchedRequests = [];
 
         requestsData.forEach((key, value) {
-          // Convert each request to our format
           Map<String, dynamic> request = {
             "id": key,
             "name": _getNameFromEmail(value['email'] ?? "Unknown"),
             "requestType":
                 value['type'] == "request a new ivend card" ? "new" : "change",
-            "date": _getCurrentDate(), // Using current date as example
+            "date": _getCurrentDate(),
             "address": value['adress'] ?? "",
             "email": value['email'] ?? "",
             "phone": value['phone'] ?? "",
             "why": value['why'] ?? "",
             "isUnread": true,
           };
-
           fetchedRequests.add(request);
         });
 
@@ -94,7 +87,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
     }
   }
 
-  // Extract name from email (simple method to show a name when not available)
+  // Extract name from email
   String _getNameFromEmail(String email) {
     if (email.isEmpty) return "Unknown";
     return email
@@ -104,7 +97,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
         .join(" ");
   }
 
-  // Get current date in the format used in UI
+  // Get current date
   String _getCurrentDate() {
     DateTime now = DateTime.now();
     return "${now.day} Mars ${now.year}";
@@ -114,11 +107,9 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
   Future<void> _deleteRequest(String requestId) async {
     try {
       await _database.child('requests').child(requestId).remove();
-      // Remove from local list
       setState(() {
         requests.removeWhere((request) => request["id"] == requestId);
       });
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Request deleted successfully")),
       );
@@ -132,25 +123,18 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Filter the list based on the selected filter and search query.
     List<Map<String, dynamic>> filteredRequests = requests.where((req) {
-      if (selectedFilter == 0 && req["requestType"] != "new") {
-        return false;
-      }
-      if (selectedFilter == 1 && req["requestType"] != "change") {
-        return false;
-      }
+      if (selectedFilter == 0 && req["requestType"] != "new") return false;
+      if (selectedFilter == 1 && req["requestType"] != "change") return false;
       return searchQuery.isEmpty ||
-          (req["name"]
+          req["name"]
               .toString()
               .toLowerCase()
-              .contains(searchQuery.toLowerCase()));
+              .contains(searchQuery.toLowerCase());
     }).toList();
 
     return Scaffold(
-      backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
           "Hi ${widget.userName}",
@@ -177,198 +161,213 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header row: either the "Requests" title OR the search field.
-            isSearching ? _buildSearchField() : _buildHeaderRow(),
-            const SizedBox(height: 8),
-            // Filter row: filter buttons on the extreme left.
-            Row(
-              children: [
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(60, 28),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    foregroundColor:
-                        selectedFilter == 0 ? Colors.white : Colors.black,
-                    backgroundColor:
-                        selectedFilter == 0 ? Colors.green : Colors.transparent,
-                    textStyle: const TextStyle(fontSize: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    side: const BorderSide(color: Colors.grey),
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      selectedFilter = (selectedFilter == 0) ? null : 0;
-                    });
-                  },
-                  child: const Text("New Card Req"),
-                ),
-                const SizedBox(width: 8),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(60, 28),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    foregroundColor:
-                        selectedFilter == 1 ? Colors.white : Colors.black,
-                    backgroundColor:
-                        selectedFilter == 1 ? Colors.green : Colors.transparent,
-                    textStyle: const TextStyle(fontSize: 10),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    side: const BorderSide(color: Colors.grey),
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      selectedFilter = (selectedFilter == 1) ? null : 1;
-                    });
-                  },
-                  child: const Text("Change Card Req"),
-                ),
-                const Spacer(),
-                // Refresh button
-                IconButton(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: _fetchRequests,
-                ),
-              ],
+      body: Stack(
+        children: [
+          // Background image
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/CR.png',
+              fit: BoxFit.cover,
             ),
-            const SizedBox(height: 16),
-            // List of green request boxes.
-            Expanded(
-              child: isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: Colors.green))
-                  : filteredRequests.isEmpty
-                      ? const Center(child: Text("No requests found"))
-                      : ListView.builder(
-                          itemCount: filteredRequests.length,
-                          itemBuilder: (context, index) {
-                            Map<String, dynamic> request =
-                                filteredRequests[index];
-                            return GestureDetector(
-                              onTap: () {
-                                // Mark as read on tap.
-                                setState(() {
-                                  request["isUnread"] = false;
-                                });
-                                _showRequestDetails(
-                                  context,
-                                  id: request["id"] ?? "",
-                                  name: request["name"] ?? "",
-                                  requestType: request["requestType"] ?? "",
-                                  date: request["date"] ?? "",
-                                  address: request["address"] ?? "",
-                                  email: request["email"] ?? "",
-                                  phone: request["phone"] ?? "",
-                                  why: request["why"] ?? "",
-                                );
-                              },
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 16),
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: Colors.green,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Row with name in white and the yellow unread circle inline.
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Text(
-                                            request["name"] ?? "",
-                                            style: const TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                        if (request["isUnread"] == true)
-                                          Container(
-                                            width: 16,
-                                            height: 16,
-                                            decoration: const BoxDecoration(
-                                              color: Colors.yellow,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    // Row for blurred request title and date.
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: ClipRRect(
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                            child: BackdropFilter(
-                                              filter: ImageFilter.blur(
-                                                  sigmaX: 5, sigmaY: 5),
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 4),
-                                                color: Colors.white
-                                                    .withOpacity(0.5),
+          ),
+          // Main content
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  isSearching ? _buildSearchField() : _buildHeaderRow(),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(60, 28),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          foregroundColor:
+                              selectedFilter == 0 ? Colors.white : Colors.black,
+                          backgroundColor: selectedFilter == 0
+                              ? Colors.green
+                              : Colors.transparent,
+                          textStyle: const TextStyle(fontSize: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          side: const BorderSide(color: Colors.grey),
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            selectedFilter = selectedFilter == 0 ? null : 0;
+                          });
+                        },
+                        child: const Text("New Card Req"),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(60, 28),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          foregroundColor:
+                              selectedFilter == 1 ? Colors.white : Colors.black,
+                          backgroundColor: selectedFilter == 1
+                              ? Colors.green
+                              : Colors.transparent,
+                          textStyle: const TextStyle(fontSize: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          side: const BorderSide(color: Colors.grey),
+                        ),
+                        onPressed: () {
+                          setState(() {
+                            selectedFilter = selectedFilter == 1 ? null : 1;
+                          });
+                        },
+                        child: const Text("Change Card Req"),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.refresh),
+                        onPressed: _fetchRequests,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: isLoading
+                        ? const Center(
+                            child:
+                                CircularProgressIndicator(color: Colors.green))
+                        : filteredRequests.isEmpty
+                            ? const Center(child: Text("No requests found"))
+                            : ListView.builder(
+                                itemCount: filteredRequests.length,
+                                itemBuilder: (context, index) {
+                                  Map<String, dynamic> request =
+                                      filteredRequests[index];
+                                  return GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        request["isUnread"] = false;
+                                      });
+                                      _showRequestDetails(
+                                        context,
+                                        id: request["id"] ?? "",
+                                        name: request["name"] ?? "",
+                                        requestType:
+                                            request["requestType"] ?? "",
+                                        date: request["date"] ?? "",
+                                        address: request["address"] ?? "",
+                                        email: request["email"] ?? "",
+                                        phone: request["phone"] ?? "",
+                                        why: request["why"] ?? "",
+                                      );
+                                    },
+                                    child: Container(
+                                      margin: const EdgeInsets.only(bottom: 16),
+                                      padding: const EdgeInsets.all(16),
+                                      decoration: BoxDecoration(
+                                        color: Colors.green,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Expanded(
                                                 child: Text(
-                                                  request["requestType"] ==
-                                                          "new"
-                                                      ? "Request For New Ivend Card"
-                                                      : "Request To Change Ivend Card",
+                                                  request["name"] ?? "",
                                                   style: const TextStyle(
-                                                    fontSize: 14,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: Colors.black,
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.white,
                                                   ),
                                                 ),
                                               ),
-                                            ),
+                                              if (request["isUnread"] == true)
+                                                Container(
+                                                  width: 16,
+                                                  height: 16,
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    color: Colors.yellow,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                ),
+                                            ],
                                           ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          request["date"] ?? "",
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.black,
+                                          const SizedBox(height: 8),
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  child: BackdropFilter(
+                                                    filter: ImageFilter.blur(
+                                                        sigmaX: 5, sigmaY: 5),
+                                                    child: Container(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 8,
+                                                          vertical: 4),
+                                                      color: Colors.white
+                                                          .withOpacity(0.5),
+                                                      child: Text(
+                                                        request["requestType"] ==
+                                                                "new"
+                                                            ? "Request For New Ivend Card"
+                                                            : "Request To Change Ivend Card",
+                                                        style: const TextStyle(
+                                                          fontSize: 14,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color: Colors.black,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Text(
+                                                request["date"] ?? "",
+                                                style: const TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ],
-                                ),
+                                  );
+                                },
                               ),
-                            );
-                          },
-                        ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  /// Builds the header row with the "Requests" title and a search icon.
+  // Header row with "Requests" title and search icon
   Widget _buildHeaderRow() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         const Text(
           "Requests",
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          style: TextStyle(
+              fontSize: 32, fontFamily: 'Bethany', fontWeight: FontWeight.bold),
         ),
         IconButton(
           icon: const Icon(Icons.search),
@@ -382,7 +381,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
     );
   }
 
-  /// Builds the search text field that replaces the header when searching.
+  // Search text field
   Widget _buildSearchField() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -404,7 +403,6 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
             borderRadius: BorderRadius.circular(25),
             borderSide: const BorderSide(color: Colors.green),
           ),
-          // Suffix icon on the right side.
           suffixIcon: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -436,7 +434,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
     );
   }
 
-  /// Shows the detailed request as a modal bottom sheet.
+  // Show request details in a modal bottom sheet
   void _showRequestDetails(
     BuildContext context, {
     required String id,
@@ -457,10 +455,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
           height: MediaQuery.of(context).size.height * 0.6,
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                Color(0xFF001F3F), // Extremely deep blue
-                Color(0xFF007A3D), // Green
-              ],
+              colors: [Color(0xFF001F3F), Color(0xFF007A3D)],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
@@ -473,7 +468,6 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Close button in a circle with a green border.
               Align(
                 alignment: Alignment.topRight,
                 child: GestureDetector(
@@ -494,7 +488,6 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              // Name (large, white).
               Text(
                 name,
                 style: const TextStyle(
@@ -504,7 +497,6 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              // Request type under name in green.
               Text(
                 requestType == "new"
                     ? "Request For New Ivend Card"
@@ -516,7 +508,6 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              // Info fields: Address, Email, Phone, Why.
               _infoField("Address", address, white: true),
               const SizedBox(height: 8),
               _infoField("Email", email, white: true),
@@ -525,7 +516,6 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
               const SizedBox(height: 8),
               _infoField("Reason", why, white: true),
               const Spacer(),
-              // Action buttons.
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
@@ -579,7 +569,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
     );
   }
 
-  // Helper widget for info fields.
+  // Helper widget for info fields
   Widget _infoField(String title, String value, {bool white = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
