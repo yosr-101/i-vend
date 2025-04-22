@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -72,7 +73,8 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      /*appBar: AppBar(
+        backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(
           "Hi ${widget.userName}",
@@ -98,7 +100,7 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
             },
           ),
         ],
-      ),
+      ),*/
       body: Stack(
         children: [
           // Background Image
@@ -117,6 +119,33 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Top bar with greeting and logout icon
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Hi ${widget.userName}",
+                          style: const TextStyle(
+                            fontFamily: 'Bethany',
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        /*IconButton(
+                          icon: const Icon(Icons.logout, color: Colors.black),
+                          onPressed: () async {
+                            await FirebaseAuth.instance.signOut();
+                            Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              '/signIn',
+                              (route) => false,
+                            );
+                          },
+                        ),*/
+                      ],
+                    ),
+                    const SizedBox(height: 16),
                     const Text(
                       "Ivend Machines",
                       style: TextStyle(

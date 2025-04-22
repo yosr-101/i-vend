@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/admin/param_admin.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -134,7 +135,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(
+      /*appBar: AppBar(
         elevation: 0,
         title: Text(
           "Hi ${widget.userName}",
@@ -160,7 +161,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
             },
           ),
         ],
-      ),
+      ),*/
       body: Stack(
         children: [
           // Background image
@@ -177,6 +178,33 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                   // Top bar with greeting and logout icon
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Hi ${widget.userName}",
+                          style: const TextStyle(
+                            fontFamily: 'Bethany',
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        /*IconButton(
+                          icon: const Icon(Icons.logout, color: Colors.black),
+                          onPressed: () async {
+                            await FirebaseAuth.instance.signOut();
+                            Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              '/signIn',
+                              (route) => false,
+                            );
+                          },
+                        ),*/
+                      ],
+                    ),
+                    const SizedBox(height: 16),
                   isSearching ? _buildSearchField() : _buildHeaderRow(),
                   const SizedBox(height: 8),
                   Row(
