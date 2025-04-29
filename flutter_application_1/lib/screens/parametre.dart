@@ -71,13 +71,7 @@ class ParametrePage extends StatelessWidget {
                           builder: (context) => ChangePasswordScreen()),
                     );
                   }),
-                  _buildListItem(Icons.email, "Change My Email", () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => ChangeEmailCombinedPage()),
-                    );
-                  }),
+                 
                   _buildListItem(Icons.logout, "Log Out", () {
                     Navigator.push(
                       context,
@@ -95,9 +89,6 @@ class ParametrePage extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                             builder: (context) => NewRequestIvendCard()));
-                  }),
-                  _buildListItem(Icons.info, "Card Info", () {
-                    // Navigate to Card Info Page
                   }),
                 ],
               ),
