@@ -55,13 +55,23 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
         List<Map<String, dynamic>> fetchedRequests = [];
 
         requestsData.forEach((key, value) {
+          final rawType = (value['type'] ?? '').toString().toLowerCase();
+          String requestType;
+          if (rawType.contains('new ivend card')) {
+            requestType = 'new';
+          } else if (rawType.contains('change ivend card') ||
+              rawType.contains('change card')) {
+            requestType = 'change';
+          } else {
+            requestType = 'unknown';
+          }
+
           Map<String, dynamic> request = {
             "id": key,
             "name": _getNameFromEmail(value['email'] ?? "Unknown"),
-            "requestType":
-                value['type'] == "request a new ivend card" ? "new" : "change",
+            "requestType": requestType,
             "date": _getCurrentDate(),
-            "address": value['adress'] ?? "",
+            "address": value['address'] ?? value['adress'] ?? "",
             "email": value['email'] ?? "",
             "phone": value['phone'] ?? "",
             "why": value['why'] ?? "",
@@ -81,7 +91,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
         });
       }
     } catch (error) {
-      print("Error fetching requests: $error");
+      print("Error fetching requests: \$error");
       setState(() {
         isLoading = false;
       });
@@ -101,7 +111,25 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
   // Get current date
   String _getCurrentDate() {
     DateTime now = DateTime.now();
-    return "${now.day} Mars ${now.year}";
+    return "${now.day} ${_monthName(now.month)} ${now.year}";
+  }
+
+  String _monthName(int month) {
+    const names = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
+    ];
+    return names[month - 1];
   }
 
   // Delete a request from Firebase
@@ -115,7 +143,7 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
         const SnackBar(content: Text("Request deleted successfully")),
       );
     } catch (error) {
-      print("Error deleting request: $error");
+      print("Error deleting request: \$error");
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Failed to delete request")),
       );
@@ -135,33 +163,6 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
     }).toList();
 
     return Scaffold(
-      /*appBar: AppBar(
-        elevation: 0,
-        title: Text(
-          "Hi ${widget.userName}",
-          style: const TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings, color: Colors.black),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ParametrePage(
-                    username: widget.userName,
-                    email: widget.userEmail,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),*/
       body: Stack(
         children: [
           // Background image
@@ -178,33 +179,22 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                   // Top bar with greeting and logout icon
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          "Hi ${widget.userName}",
-                          style: const TextStyle(
-                            fontFamily: 'Bethany',
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                          ),
+                  // Top bar with greeting
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Hi ${widget.userName}",
+                        style: const TextStyle(
+                          fontFamily: 'Bethany',
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
                         ),
-                        /*IconButton(
-                          icon: const Icon(Icons.logout, color: Colors.black),
-                          onPressed: () async {
-                            await FirebaseAuth.instance.signOut();
-                            Navigator.pushNamedAndRemoveUntil(
-                              context,
-                              '/signIn',
-                              (route) => false,
-                            );
-                          },
-                        ),*/
-                      ],
-                    ),
-                    const SizedBox(height: 16),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   isSearching ? _buildSearchField() : _buildHeaderRow(),
                   const SizedBox(height: 8),
                   Row(
@@ -348,7 +338,10 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
                                                         request["requestType"] ==
                                                                 "new"
                                                             ? "Request For New Ivend Card"
-                                                            : "Request To Change Ivend Card",
+                                                            : request["requestType"] ==
+                                                                    "change"
+                                                                ? "Request To Change Ivend Card"
+                                                                : "Request",
                                                         style: const TextStyle(
                                                           fontSize: 14,
                                                           fontWeight:
@@ -528,7 +521,9 @@ class _ReviewRequestPageState extends State<ReviewRequestPage> {
               Text(
                 requestType == "new"
                     ? "Request For New Ivend Card"
-                    : "Request To Change Ivend Card",
+                    : requestType == "change"
+                        ? "Request To Change Ivend Card"
+                        : "Request",
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,

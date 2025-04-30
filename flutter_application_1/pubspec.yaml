@@ -18,6 +18,10 @@ dependencies:
   cupertino_icons: ^1.0.6
   shared_preferences: ^2.2.3
   dotted_border: ^2.0.0+3  # Added to resolve missing package error
+  flutter_local_notifications: ^13.0.0
+  permission_handler: ^10.2.0
+
+
 
 dev_dependencies:
   flutter_test:

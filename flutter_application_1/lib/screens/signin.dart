@@ -1,6 +1,7 @@
 // File: lib/screens/signin.dart
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 
 class SignIn extends StatefulWidget {
   @override
@@ -11,6 +12,8 @@ class _SignInState extends State<SignIn> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final DatabaseReference _dbRef =
+      FirebaseDatabase.instance.ref().child('admin');
   bool _isLoading = false;
 
   // Show a popup message to the user (error or success)
@@ -30,7 +33,6 @@ class _SignInState extends State<SignIn> {
     );
   }
 
-  // Handle sign-in with email and password
   Future<void> _signInWithEmailAndPassword() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
@@ -42,39 +44,39 @@ class _SignInState extends State<SignIn> {
 
     setState(() => _isLoading = true);
 
-    // Admin special case
-    if (email == "admin@ivend.com" && password == "admin") {
-      _showPopup('Admin sign-in successful!', false);
-      await Future.delayed(const Duration(milliseconds: 500));
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/adminDashboard',
-        (route) => false,
-        arguments: {
-          'userName': 'Admin',
-          'userEmail': 'admin@ivend.com',
-        },
-      );
-      setState(() => _isLoading = false);
-      return;
-    }
-
-    // Regular user flow
     try {
-      final UserCredential userCredential =
-          await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      // Sign in via FirebaseAuth
+      final UserCredential userCredential = await _auth
+          .signInWithEmailAndPassword(email: email, password: password);
 
-      if (userCredential.user != null) {
+      final user = userCredential.user;
+      if (user == null) {
+        _showPopup('Sign-in failed', true);
+      } else {
+        // Check admin table
+        final DataSnapshot snap = await _dbRef.child('mail').get();
+        final isAdmin = snap.exists && snap.value == email;
+
         _showPopup('Sign-in successful!', false);
         await Future.delayed(const Duration(milliseconds: 500));
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          '/home',
-          (route) => false,
-        );
+
+        if (isAdmin) {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/adminDashboard',
+            (route) => false,
+            arguments: {
+              'userName': 'Admin',
+              'userEmail': email,
+            },
+          );
+        } else {
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            '/home',
+            (route) => false,
+          );
+        }
       }
     } on FirebaseAuthException catch (e) {
       switch (e.code) {

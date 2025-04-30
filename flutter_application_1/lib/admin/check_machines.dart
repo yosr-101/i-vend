@@ -2,16 +2,20 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'dart:async';
 import 'param_admin.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class CheckMachinesPage extends StatefulWidget {
   final String userName;
   final String userEmail;
 
-  const CheckMachinesPage(
-      {Key? key, required this.userName, required this.userEmail})
-      : super(key: key);
+  const CheckMachinesPage({
+    Key? key,
+    required this.userName,
+    required this.userEmail,
+  }) : super(key: key);
 
   @override
   State<CheckMachinesPage> createState() => _CheckMachinesPageState();
@@ -19,91 +23,124 @@ class CheckMachinesPage extends StatefulWidget {
 
 class _CheckMachinesPageState extends State<CheckMachinesPage> {
   final DatabaseReference _databaseRef = FirebaseDatabase.instance.ref();
+  final FlutterLocalNotificationsPlugin _notificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+
   Map<String, dynamic> machinesData = {};
   bool isLoading = true;
+  final Set<String> _alertedMachines = {};
+  bool _isAdmin = false;
 
   @override
   void initState() {
     super.initState();
+    _initializeNotifications();
+    _checkAdmin();
     _fetchMachinesData();
   }
 
+  Future<void> _initializeNotifications() async {
+    // Android init
+    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    // iOS / macOS init
+    const darwinInit = DarwinInitializationSettings(
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
+    // Combined settings
+    final initSettings = InitializationSettings(
+      android: androidInit,
+      iOS: darwinInit,
+      macOS: darwinInit,
+    );
+
+    await _notificationsPlugin.initialize(initSettings);
+
+    // Now actually prompt for permission on both platforms:
+
+    // 1) iOS uses the Darwin settings above, so no extra call is needed.
+
+    // 2) Android 13+ needs an explicit request:
+    final status = await Permission.notification.request();
+    if (!status.isGranted) {
+      debugPrint("Notification permission denied: $status");
+    }
+  }
+
+  Future<void> _checkAdmin() async {
+    final adminRef = FirebaseDatabase.instance.ref().child('admin/mail');
+    final snap = await adminRef.get();
+    if (snap.exists && snap.value == widget.userEmail) {
+      setState(() => _isAdmin = true);
+    }
+  }
+
   Future<void> _fetchMachinesData() async {
-    try {
-      _databaseRef.child('Machines').onValue.listen((event) {
-        if (event.snapshot.value != null) {
-          Map<dynamic, dynamic> rawData =
-              event.snapshot.value as Map<dynamic, dynamic>;
-          Map<String, dynamic> data = {};
-
-          rawData.forEach((key, value) {
-            data[key.toString()] = value;
-          });
-
-          if (mounted) {
-            setState(() {
-              machinesData = data;
-              isLoading = false;
-            });
-          }
-        } else {
-          if (mounted) {
-            setState(() {
-              machinesData = {};
-              isLoading = false;
-            });
-          }
-        }
-      }, onError: (error) {
-        if (mounted) {
+    _databaseRef.child('Machines').onValue.listen((event) {
+      final raw = event.snapshot.value as Map<dynamic, dynamic>?;
+      if (raw == null) {
+        if (mounted)
           setState(() {
+            machinesData = {};
             isLoading = false;
           });
-        }
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          isLoading = false;
+        return;
+      }
+      final data = <String, dynamic>{};
+      raw.forEach((k, v) => data[k.toString()] = v);
+
+      if (_isAdmin) {
+        data.forEach((machineId, machineData) {
+          final cap = machineData['capacity'] as Map<dynamic, dynamic>?;
+          if (cap != null) {
+            final maxBottles = cap['Maxcapbott'] ?? 1;
+            final curBottles = cap['bottcap'] ?? 0;
+            final maxCans = cap['Maxcapcans'] ?? 1;
+            final curCans = cap['canscap'] ?? 0;
+            final bottleRatio = maxBottles > 0 ? curBottles / maxBottles : 0;
+            final cansRatio = maxCans > 0 ? curCans / maxCans : 0;
+            if ((bottleRatio >= 0.9 || cansRatio >= 0.9) &&
+                !_alertedMachines.contains(machineId)) {
+              _alertedMachines.add(machineId);
+              _showMachineAlert(machineId);
+            }
+          }
         });
       }
-    }
+
+      if (mounted)
+        setState(() {
+          machinesData = data;
+          isLoading = false;
+        });
+    }, onError: (_) {
+      if (mounted) setState(() => isLoading = false);
+    });
+  }
+
+  Future<void> _showMachineAlert(String machineId) async {
+    const androidDetails = AndroidNotificationDetails(
+      'machine_alerts',
+      'Machine Alerts',
+      channelDescription: 'Alerts when machines exceed 90% capacity',
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+    const notifDetails = NotificationDetails(android: androidDetails);
+    await _notificationsPlugin.show(
+      machineId.hashCode,
+      'Machine Almost Full',
+      'Machine $machineId is at least 90% full.',
+      notifDetails,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      /*appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          "Hi ${widget.userName}",
-          style: const TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings, color: Colors.black),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ParametrePage(
-                    username: widget.userName,
-                    email: widget.userEmail,
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),*/
       body: Stack(
         children: [
-          // Background Image
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
@@ -119,7 +156,6 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Top bar with greeting and logout icon
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -132,17 +168,6 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                             color: Colors.black,
                           ),
                         ),
-                        /*IconButton(
-                          icon: const Icon(Icons.logout, color: Colors.black),
-                          onPressed: () async {
-                            await FirebaseAuth.instance.signOut();
-                            Navigator.pushNamedAndRemoveUntil(
-                              context,
-                              '/signIn',
-                              (route) => false,
-                            );
-                          },
-                        ),*/
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -169,9 +194,8 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                               )
                             : Column(
                                 children: [
-                                  ...machinesData.entries.map((entry) =>
-                                      _buildMachineCard(
-                                          entry.key, entry.value)),
+                                  ...machinesData.entries.map(
+                                      (e) => _buildMachineCard(e.key, e.value)),
                                   const SizedBox(height: 24),
                                   InkWell(
                                     onTap: () => _showAddMachineDialog(context),

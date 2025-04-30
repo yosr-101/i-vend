@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // ← NEW
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 // Screens
 import 'screens/screen1.dart';
@@ -23,9 +25,21 @@ import 'screens/home_screen.dart' as user;
 import 'admin/dashboard.dart' as admin;
 import 'admin/change_user_card.dart';
 
-void main() async {
+/// Global notifications plugin instance
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+    FlutterLocalNotificationsPlugin();
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+
+  // Initialize local notifications
+  const AndroidInitializationSettings androidInit =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+  const InitializationSettings initSettings =
+      InitializationSettings(android: androidInit);
+  await flutterLocalNotificationsPlugin.initialize(initSettings);
+
   runApp(MyApp());
 }
 
@@ -101,6 +115,9 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  final DatabaseReference _adminRef =
+      FirebaseDatabase.instance.ref().child('admin');
+
   @override
   void initState() {
     super.initState();
@@ -108,24 +125,34 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _startSplashScreen() async {
-    // 1) wait a bit
     await Future.delayed(const Duration(seconds: 4));
-
     if (!mounted) return;
 
-    // 2) check Firebase user
     final User? currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser?.email != null) {
+      // Check admin node
+      final DataSnapshot snap = await _adminRef.child('mail').get();
+      final bool isAdmin = snap.exists && snap.value == currentUser!.email;
 
-    if (currentUser != null) {
-      // already logged in ▶︎ home
-      Navigator.pushReplacementNamed(context, '/home');
-      return;
+      if (isAdmin) {
+        Navigator.pushReplacementNamed(
+          context,
+          '/adminDashboard',
+          arguments: {
+            'userName': 'Admin',
+            'userEmail': currentUser.email!,
+          },
+        );
+        return;
+      } else {
+        Navigator.pushReplacementNamed(context, '/home');
+        return;
+      }
     }
 
-    // 3) not logged in ▶︎ onboarding flow
+    // Not signed in ▶︎ onboarding flow
     final prefs = await SharedPreferences.getInstance();
     final seenOnboarding = prefs.getBool('hasSeenOnboarding') ?? false;
-
     Navigator.pushReplacementNamed(
       context,
       seenOnboarding ? '/' : '/onboarding',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/admin/check_machines.dart';
 import 'package:flutter_application_1/admin/review_request.dart';
 import 'package:flutter_application_1/admin/change_user_card.dart';
+import 'package:flutter_application_1/admin/add_card.dart'; // <-- Import AddCardPage
 import 'package:firebase_auth/firebase_auth.dart';
 
 class AdminDashboard extends StatelessWidget {
@@ -116,12 +117,20 @@ class AdminDashboard extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
 
-                        // Dash4: New Placeholder (no action)
+                        // Dash4: Add Card
                         _buildDashboardTile(
                           context,
                           imagePath: 'assets/images/dash4.png',
                           onTap: () {
-                            // Placeholder for future functionality
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => AddCardPage(
+                                  userName: userName,
+                                  userEmail: userEmail,
+                                ),
+                              ),
+                            );
                           },
                         ),
                       ],
