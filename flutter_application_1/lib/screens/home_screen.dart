@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:carousel_slider/carousel_slider.dart';
 import 'parametre.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -30,14 +31,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final user = auth.currentUser;
     if (user != null && user.email != null) {
       final email = user.email!;
-      // Query by 'email' in 'utilisateur'
       final query = dbRef.orderByChild('email').equalTo(email);
       final event = await query.once();
 
-      // If a match is found, we get a map of { cardIdKey: { name, coins, email, etc. } }
       if (event.snapshot.value != null) {
         final dataMap = Map<String, dynamic>.from(event.snapshot.value as Map);
-        // Read the first matching item
         dataMap.forEach((key, value) {
           final userData = Map<String, dynamic>.from(value);
           setState(() {
@@ -54,14 +52,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Extend the body behind the AppBar so the background image is full-screen.
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
-        // "Hi, userName" text using Bethany font
         title: Text(
           "Hi, $userName",
           style: TextStyle(
@@ -91,7 +87,6 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        // Full-screen background image that scales to any device size.
         decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage('assets/images/homebg.png'),
@@ -103,9 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Add space at the top to prevent overlapping with the AppBar.
               SizedBox(height: kToolbarHeight + 40),
-              // Replace the green box with a card background image (cardh.png)
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
@@ -119,7 +112,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Card ID (the key from DB)
                     Text(
                       cardId,
                       style: TextStyle(
@@ -128,7 +120,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     SizedBox(height: 60),
-                    // "Balance" text
                     Text(
                       "Balance",
                       style: TextStyle(
@@ -137,7 +128,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     SizedBox(height: 5),
-                    // Coins display
                     Text(
                       "$coins C",
                       style: TextStyle(
@@ -150,9 +140,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 30),
-              // Last Transactions Title
               Text(
-                "Last Transactions",
+                "Did you know?",
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -160,11 +149,68 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 10),
               Expanded(
-                child: Center(
-                  child: Text(
-                    "No transactions yet.",
-                    style: TextStyle(color: Colors.grey),
-                  ),
+                child: Column(
+                  children: [
+                    CarouselSlider(
+                      options: CarouselOptions(
+                        height: 300,
+                        autoPlay: true,
+                        autoPlayInterval: Duration(seconds: 3),
+                        enlargeCenterPage: true,
+                        aspectRatio: 16 / 9,
+                        viewportFraction: 0.8,
+                        enableInfiniteScroll: true,
+                      ),
+                      items: [
+                        'assets/images/DYK1.png',
+                        'assets/images/DYK2.png',
+                        'assets/images/DYK3.png',
+                      ].map((imagePath) {
+                        return Builder(
+                          builder: (BuildContext context) {
+                            return Container(
+                              margin: EdgeInsets.symmetric(horizontal: 5),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black26,
+                                    blurRadius: 8,
+                                    offset: Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(15),
+                                child: Image.asset(
+                                  imagePath,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    SizedBox(height: 10),
+                    // Dots indicator (optional, for better UX)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (int i = 0; i < 3; i++)
+                          Container(
+                            width: 8,
+                            height: 8,
+                            margin: EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.grey.withOpacity(0.5),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],

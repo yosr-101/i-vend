@@ -4,7 +4,6 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'dart:async';
-import 'param_admin.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class CheckMachinesPage extends StatefulWidget {
@@ -40,15 +39,12 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
   }
 
   Future<void> _initializeNotifications() async {
-    // Android init
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    // iOS / macOS init
     const darwinInit = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
     );
-    // Combined settings
     final initSettings = InitializationSettings(
       android: androidInit,
       iOS: darwinInit,
@@ -57,11 +53,6 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
 
     await _notificationsPlugin.initialize(initSettings);
 
-    // Now actually prompt for permission on both platforms:
-
-    // 1) iOS uses the Darwin settings above, so no extra call is needed.
-
-    // 2) Android 13+ needs an explicit request:
     final status = await Permission.notification.request();
     if (!status.isGranted) {
       debugPrint("Notification permission denied: $status");
@@ -98,9 +89,12 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
             final curBottles = cap['bottcap'] ?? 0;
             final maxCans = cap['Maxcapcans'] ?? 1;
             final curCans = cap['canscap'] ?? 0;
+            final maxTrash = cap['maxTrash'] ?? 1;
+            final curTrash = cap['trashCap'] ?? 0;
             final bottleRatio = maxBottles > 0 ? curBottles / maxBottles : 0;
             final cansRatio = maxCans > 0 ? curCans / maxCans : 0;
-            if ((bottleRatio >= 0.9 || cansRatio >= 0.9) &&
+            final trashRatio = maxTrash > 0 ? curTrash / maxTrash : 0;
+            if ((bottleRatio >= 0.9 || cansRatio >= 0.9 || trashRatio >= 0.9) &&
                 !_alertedMachines.contains(machineId)) {
               _alertedMachines.add(machineId);
               _showMachineAlert(machineId);
@@ -233,7 +227,6 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
 
   Widget _buildMachineCard(String machineId, dynamic machineData) {
     try {
-      // Safe access to capacity data
       final Map<dynamic, dynamic> rawCapacity =
           machineData['capacity'] as Map<dynamic, dynamic>;
       Map<String, dynamic> capacityData = {};
@@ -241,7 +234,6 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
         capacityData[key.toString()] = value;
       });
 
-      // Safe access to stock data
       final Map<dynamic, dynamic> rawStock =
           machineData['stock'] as Map<dynamic, dynamic>;
       Map<String, dynamic> stockData = {};
@@ -249,16 +241,18 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
         stockData[key.toString()] = value;
       });
 
-      // Extract capacity values
       final int maxCapBottles = capacityData['Maxcapbott'] ?? 1;
       final int maxCapCans = capacityData['Maxcapcans'] ?? 1;
+      final int maxCapTrash = capacityData['maxTrash'] ?? 1;
       final int currentBottles = capacityData['bottcap'] ?? 0;
       final int currentCans = capacityData['canscap'] ?? 0;
+      final int currentTrash = capacityData['trashCap'] ?? 0;
 
-      // Calculate fill ratios
       final double bottlesValue =
           maxCapBottles > 0 ? currentBottles / maxCapBottles : 0;
       final double cansValue = maxCapCans > 0 ? currentCans / maxCapCans : 0;
+      final double trashValue =
+          maxCapTrash > 0 ? currentTrash / maxCapTrash : 0;
 
       return Container(
         width: double.infinity,
@@ -279,7 +273,7 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                   style: const TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
-                    color: Colors.grey,
+                    color: Color.fromARGB(255, 22, 10, 50),
                   ),
                 ),
                 IconButton(
@@ -297,22 +291,25 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
               ),
             ),
             const SizedBox(height: 8),
-            Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: _CapacityBar(
-                    label: "Bottles ($currentBottles/$maxCapBottles)",
-                    value: bottlesValue,
-                    isCritical: currentBottles >= maxCapBottles,
-                  ),
+                _CapacityBar(
+                  label: "Bottles ($currentBottles/$maxCapBottles)",
+                  value: bottlesValue,
+                  isCritical: currentBottles >= maxCapBottles,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _CapacityBar(
-                    label: "Cans ($currentCans/$maxCapCans)",
-                    value: cansValue,
-                    isCritical: currentCans >= maxCapCans,
-                  ),
+                const SizedBox(height: 12),
+                _CapacityBar(
+                  label: "Cans ($currentCans/$maxCapCans)",
+                  value: cansValue,
+                  isCritical: currentCans >= maxCapCans,
+                ),
+                const SizedBox(height: 12),
+                _CapacityBar(
+                  label: "Trash ($currentTrash/$maxCapTrash)",
+                  value: trashValue,
+                  isCritical: currentTrash >= maxCapTrash,
                 ),
               ],
             ),
@@ -398,7 +395,6 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Machine $machineId deleted successfully")),
       );
-      // No need to manually update state as we're using a listener
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Error deleting machine: $e")),
@@ -411,6 +407,7 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
     String machineId = '';
     int maxBottleCap = 10;
     int maxCansCap = 10;
+    int maxTrashCap = 10;
     List<ProductInfo> products = [ProductInfo()];
 
     showDialog(
@@ -464,6 +461,17 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                             ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 10),
+                      TextFormField(
+                        decoration: const InputDecoration(
+                            labelText: "Max Trash Capacity"),
+                        keyboardType: TextInputType.number,
+                        initialValue: "10",
+                        validator: (value) =>
+                            value!.isEmpty ? "Required" : null,
+                        onChanged: (value) =>
+                            maxTrashCap = int.tryParse(value) ?? 10,
                       ),
                       const SizedBox(height: 20),
                       const Text("Products",
@@ -555,8 +563,8 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                       const Text("Add", style: TextStyle(color: Colors.green)),
                   onPressed: () {
                     if (formKey.currentState!.validate()) {
-                      _addNewMachine(
-                          machineId, maxBottleCap, maxCansCap, products);
+                      _addNewMachine(machineId, maxBottleCap, maxCansCap,
+                          maxTrashCap, products);
                       Navigator.of(context).pop();
                     }
                   },
@@ -570,20 +578,20 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
   }
 
   Future<void> _addNewMachine(String machineId, int maxBottleCap,
-      int maxCansCap, List<ProductInfo> products) async {
+      int maxCansCap, int maxTrashCap, List<ProductInfo> products) async {
     try {
-      // Create machine data structure
       Map<String, dynamic> machineData = {
         'capacity': {
           'Maxcapbott': maxBottleCap,
           'Maxcapcans': maxCansCap,
+          'maxTrash': maxTrashCap,
           'bottcap': 0,
-          'canscap': 0
+          'canscap': 0,
+          'trashCap': 0
         },
         'stock': {}
       };
 
-      // Add products
       for (int i = 0; i < products.length; i++) {
         final product = products[i];
         final productId = 'PR${(i + 1).toString().padLeft(2, '0')}';
@@ -595,13 +603,11 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
         };
       }
 
-      // Save to Firebase
       await _databaseRef.child('Machines').child(machineId).set(machineData);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Machine $machineId added successfully")),
       );
-      // No need to manually update state as we're using a listener
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("Error adding machine: $e")),
@@ -619,8 +625,7 @@ class ProductInfo {
 
 class _CapacityBar extends StatelessWidget {
   final String label;
-  final double
-      value; // Value between 0.0 and 1.0 representing the percentage fill
+  final double value;
   final bool isCritical;
 
   const _CapacityBar({
@@ -634,23 +639,18 @@ class _CapacityBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final clampedValue = value.clamp(0.0, 1.0);
 
-    // Set colors based on fill level and critical status
     List<Color> barColors;
     if (isCritical) {
-      // Red for critical status
       barColors = [Colors.red];
     } else if (clampedValue > 0.8) {
-      // Orange for high but not critical
       barColors = [
         const Color(0xFF00C853),
-        const Color(0xFFFFFF00),
-        const Color(0xFFFF5722)
+        Color.fromARGB(255, 183, 255, 0),
+        Color.fromARGB(255, 255, 148, 34)
       ];
     } else if (clampedValue > 0.5) {
-      // Yellow for medium
       barColors = [const Color(0xFF00C853), const Color(0xFFFFFF00)];
     } else {
-      // Green for low
       barColors = [const Color(0xFF00C853)];
     }
 
