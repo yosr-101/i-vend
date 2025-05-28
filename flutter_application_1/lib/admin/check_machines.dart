@@ -191,28 +191,30 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                                   ...machinesData.entries.map(
                                       (e) => _buildMachineCard(e.key, e.value)),
                                   const SizedBox(height: 24),
-                                  InkWell(
-                                    onTap: () => _showAddMachineDialog(context),
-                                    child: DottedBorder(
-                                      color: Colors.grey,
-                                      strokeWidth: 2,
-                                      dashPattern: const [6, 3],
-                                      borderType: BorderType.RRect,
-                                      radius: const Radius.circular(12),
-                                      child: Container(
-                                        height: 100,
-                                        width: double.infinity,
-                                        alignment: Alignment.center,
-                                        child: const Text(
-                                          "+",
-                                          style: TextStyle(
-                                            fontSize: 36,
-                                            color: Colors.grey,
+                                  if (_isAdmin)
+                                    InkWell(
+                                      onTap: () =>
+                                          _showAddMachineDialog(context),
+                                      child: DottedBorder(
+                                        color: Colors.grey,
+                                        strokeWidth: 2,
+                                        dashPattern: const [6, 3],
+                                        borderType: BorderType.RRect,
+                                        radius: const Radius.circular(12),
+                                        child: Container(
+                                          height: 100,
+                                          width: double.infinity,
+                                          alignment: Alignment.center,
+                                          child: const Text(
+                                            "+",
+                                            style: TextStyle(
+                                              fontSize: 36,
+                                              color: Colors.grey,
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
                                 ],
                               ),
                   ],
@@ -276,10 +278,23 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
                     color: Color.fromARGB(255, 22, 10, 50),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red),
-                  onPressed: () => _showDeleteConfirmation(context, machineId),
-                ),
+                if (_isAdmin) ...[
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: () =>
+                        _showResetCapacityConfirmation(context, machineId),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.edit),
+                    onPressed: () =>
+                        _showEditStockDialog(context, machineId, stockData),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () =>
+                        _showDeleteConfirmation(context, machineId),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 8),
@@ -369,7 +384,7 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text("Delete Machine"),
+          title: const Text("Delete Machine"),
           content: Text("Are you sure you want to delete $machineId?"),
           actions: [
             TextButton(
@@ -400,6 +415,68 @@ class _CheckMachinesPageState extends State<CheckMachinesPage> {
         SnackBar(content: Text("Error deleting machine: $e")),
       );
     }
+  }
+
+  void _showResetCapacityConfirmation(BuildContext context, String machineId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Reset Capacity"),
+          content: Text(
+              "Are you sure you want to reset the capacity for $machineId? This will set bottles, cans, and trash to 0."),
+          actions: [
+            TextButton(
+              child: const Text("Cancel"),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            TextButton(
+              child:
+                  const Text("Reset", style: TextStyle(color: Colors.orange)),
+              onPressed: () {
+                _resetCapacity(machineId);
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _resetCapacity(String machineId) async {
+    try {
+      await _databaseRef
+          .child('Machines')
+          .child(machineId)
+          .child('capacity')
+          .update({
+        'bottcap': 0,
+        'canscap': 0,
+        'trashCap': 0,
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Capacity reset for $machineId")),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error resetting capacity: $e")),
+      );
+    }
+  }
+
+  void _showEditStockDialog(
+      BuildContext context, String machineId, Map<String, dynamic> stockData) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return EditStockDialog(
+          machineId: machineId,
+          stockData: stockData,
+          databaseRef: _databaseRef,
+        );
+      },
+    );
   }
 
   void _showAddMachineDialog(BuildContext context) {
@@ -762,6 +839,113 @@ class _ProductAvailability extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class EditStockDialog extends StatefulWidget {
+  final String machineId;
+  final Map<String, dynamic> stockData;
+  final DatabaseReference databaseRef;
+
+  const EditStockDialog({
+    Key? key,
+    required this.machineId,
+    required this.stockData,
+    required this.databaseRef,
+  }) : super(key: key);
+
+  @override
+  _EditStockDialogState createState() => _EditStockDialogState();
+}
+
+class _EditStockDialogState extends State<EditStockDialog> {
+  late Map<String, TextEditingController> controllers;
+
+  @override
+  void initState() {
+    super.initState();
+    controllers = {};
+    widget.stockData.forEach((productId, product) {
+      controllers[productId] =
+          TextEditingController(text: product['product_stock'].toString());
+    });
+  }
+
+  @override
+  void dispose() {
+    controllers.values.forEach((controller) => controller.dispose());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text("Edit Stock for ${widget.machineId}"),
+      content: SingleChildScrollView(
+        child: Column(
+          children: widget.stockData.entries.map((entry) {
+            final String productId = entry.key;
+            final Map<String, dynamic> product = entry.value;
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(product['product_name'] ?? 'Product'),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 100,
+                    child: TextFormField(
+                      controller: controllers[productId],
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Stock',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          child: const Text("Cancel"),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        TextButton(
+          child: const Text("Save"),
+          onPressed: () async {
+            final Map<String, int> newStocks = {};
+            controllers.forEach((productId, controller) {
+              newStocks[productId] = int.tryParse(controller.text) ?? 0;
+            });
+            final Map<String, dynamic> updates = {};
+            newStocks.forEach((productId, newStock) {
+              updates['stock/$productId/product_stock'] = newStock;
+            });
+            try {
+              await widget.databaseRef
+                  .child('Machines')
+                  .child(widget.machineId)
+                  .update(updates);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text("Stock updated for ${widget.machineId}")),
+              );
+              Navigator.of(context).pop();
+            } catch (e) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text("Error updating stock: $e")),
+              );
+            }
+          },
+        ),
+      ],
     );
   }
 }
